@@ -1,0 +1,2 @@
+# Source downloads must stay byte-for-byte identical (SHA-256 fingerprint)
+data/raw/*.txt -text
