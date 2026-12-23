@@ -13,13 +13,18 @@ Test set:
     otherwise                                   -> 20% of the synthetic questions (DEV only)
 
 Writes ml/results/report.md, results.json, confusion_best.png and ml/models/best.joblib.
+Every run is also archived in ml/results/runs/<date_time>/ and logged as one row in
+ml/results/runs.csv, so no result is ever overwritten: this is the lab notebook's raw data.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from sklearn.model_selection import train_test_split
@@ -139,7 +144,35 @@ def main() -> None:
               confusion_markdown(results[best_name]), "", "![confusion](confusion_best.png)"]
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out / "results.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+    archive_run(out, args, len(train), test_name, results, best_name)
     print(f"\nBest: {best_name}. Saved ml/models/best.joblib and {out}/report.md")
+
+
+def archive_run(out: Path, args, train_size: int, test_name: str, results: dict, best: str) -> None:
+    """Copy this run's files into ml/results/runs/<date_time>/ and add a row to runs.csv."""
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    run_dir = out / "runs" / stamp
+    run_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("report.md", "results.json", "confusion_best.png"):
+        shutil.copy(out / name, run_dir / name)
+    settings = {"models": args.models, "extra": args.extra, "checked_only": args.checked_only,
+                "train_size": train_size, "test": test_name}
+    (run_dir / "settings.json").write_text(json.dumps(settings, indent=1), encoding="utf-8")
+
+    log = out / "runs.csv"
+    new = not log.exists()
+    with open(log, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["run", "test", "train_size", "extras", "checked_only",
+                        "best_model", "best_accuracy", "best_top2", "all_accuracies"])
+        scores = "; ".join(
+            f"{n.split(':')[0]}={100 * r['accuracy']:.1f}%" for n, r in results.items()
+        )
+        w.writerow([stamp, test_name, train_size, " ".join(args.extra) or "-", args.checked_only,
+                    best, f"{100 * results[best]['accuracy']:.1f}%",
+                    f"{100 * results[best]['top2']:.1f}%", scores])
+    print(f"Archived this run in {run_dir} and logged it in {log}")
 
 
 if __name__ == "__main__":

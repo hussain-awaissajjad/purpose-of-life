@@ -64,7 +64,9 @@ Training data: 315 synthetic questions written by Claude and reviewed by hand, p
 60 extra Roman Urdu questions with mixed spellings (`--extra`, added to training only).
 Test data: questions written by classmates (`data/questions/al-fatihah-human.csv`).
 Until that file exists, the script tests on 20% of the synthetic questions and says so.
-Results go to `ml/results/report.md` with a confusion-matrix PNG.
+Results go to `ml/results/report.md` with a confusion-matrix PNG. Every run is also archived in
+`ml/results/runs/<date_time>/` and logged in `ml/results/runs.csv`; what each run meant is
+written up in [docs/lab-notebook.md](docs/lab-notebook.md).
 
 ## Roadmap
 
