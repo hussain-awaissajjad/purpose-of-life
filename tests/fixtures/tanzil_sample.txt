@@ -1,0 +1,10 @@
+1|1|alpha beta
+1|2|gamma delta
+
+2|1|epsilon
+2|2|zeta eta theta
+2|3|iota
+
+#==================================================================
+# Sample file for tests only. Synthetic words, not Qur'an text.
+#==================================================================

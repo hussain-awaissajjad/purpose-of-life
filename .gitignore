@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.env
+# Generated library files are rebuilt from data/raw by the scripts
+data/library/*.json
+# Model weights and experiment runs stay out of git
+ml/runs/
+ml/models/
+mlruns/
