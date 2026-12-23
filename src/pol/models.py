@@ -8,6 +8,7 @@ Model 0  MatchModel      no training: compares the question with each ayah's tra
 Model A  TfidfModel      character n-grams + logistic regression (fast, no download)
 Model B  EmbeddingModel  multilingual MiniLM sentence embeddings + logistic regression
 Model C  EmbeddingModel  BGE-M3 sentence embeddings + logistic regression
+Model D  EnsembleModel   C and A together: their probabilities are averaged
 
 The models only ever output a label such as "Q1:6". The app then pastes that ayah's exact
 text from the library, so no model can write or change Qur'an text.
@@ -16,6 +17,7 @@ text from the library, so no model can write or change Qur'an text.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from functools import cache
 
 import joblib
 import numpy as np
@@ -47,6 +49,7 @@ def _char_tfidf() -> TfidfVectorizer:
     )
 
 
+@cache  # load each model once per run, even if several models use it
 def sentence_transformer_encoder(model_name: str) -> Encoder:
     """Load a sentence-transformers model (downloads once, then cached) as an encoder."""
     from sentence_transformers import (
@@ -115,6 +118,33 @@ class EmbeddingModel:
         state = self.__dict__.copy()
         state["_encoder"] = None
         return state
+
+
+class EnsembleModel:
+    """Model D: averages the probabilities of several trained models.
+
+    BGE-M3 understands meaning across languages; TF-IDF catches spelling patterns, which
+    matters for Roman Urdu where nobody spells the same way. Averaging lets each cover the
+    other's weak spot. Weights are equal on purpose: tuning them on the test set would
+    make the score dishonest.
+    """
+
+    def __init__(self, models: list, name: str = "D: ensemble") -> None:
+        self.models = models
+        self.name = name
+
+    def fit(self, texts: list[str], labels: list[str]) -> EnsembleModel:
+        for m in self.models:
+            m.fit(texts, labels)
+        return self
+
+    def rank(self, texts: list[str]) -> list[Ranking]:
+        totals: list[dict[str, float]] = [{} for _ in texts]
+        for m in self.models:
+            for i, ranking in enumerate(m.rank(texts)):
+                for label, score in ranking:
+                    totals[i][label] = totals[i].get(label, 0.0) + score / len(self.models)
+        return [_sorted(list(t), list(t.values())) for t in totals]
 
 
 class MatchModel:

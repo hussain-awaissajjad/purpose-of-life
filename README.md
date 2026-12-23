@@ -48,6 +48,7 @@ python scripts/import_tanzil.py
 python scripts/train_eval.py                  # Model 0 + A, ~10 seconds, no download
 pip install -e ".[ml]"                         # once: adds sentence-transformers for B and C
 python scripts/train_eval.py --models 0,A,B,C  # all four; first run downloads B and C
+python scripts/train_eval.py --models C,D --extra data/questions/al-fatihah-synthetic-roman-extra.csv
 python scripts/ask.py "Sirat-e-Mustaqeem kya hai?"
 ```
 
@@ -57,8 +58,10 @@ python scripts/ask.py "Sirat-e-Mustaqeem kya hai?"
 | A | Character TF-IDF + logistic regression | 315 questions |
 | B | Multilingual MiniLM embeddings + logistic regression | 315 questions |
 | C | BGE-M3 embeddings + logistic regression | 315 questions |
+| D | C and A together, probabilities averaged | 315 questions (+ extras) |
 
-Training data: 315 synthetic questions written by Claude and reviewed by hand.
+Training data: 315 synthetic questions written by Claude and reviewed by hand, plus
+60 extra Roman Urdu questions with mixed spellings (`--extra`, added to training only).
 Test data: questions written by classmates (`data/questions/al-fatihah-human.csv`).
 Until that file exists, the script tests on 20% of the synthetic questions and says so.
 Results go to `ml/results/report.md` with a confusion-matrix PNG.

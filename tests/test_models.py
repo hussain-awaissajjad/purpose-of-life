@@ -2,7 +2,7 @@ import pickle
 
 import numpy as np
 
-from pol.models import EmbeddingModel, MatchModel, TfidfModel
+from pol.models import EmbeddingModel, EnsembleModel, MatchModel, TfidfModel
 
 TEXTS = [
     "guide us to the straight path", "show me the right path", "hidayat ka raasta",
@@ -54,3 +54,16 @@ def test_match_model_needs_no_training_except_threshold():
     assert m.threshold > 0  # learned from the "Not in library" examples
     assert m.rank(["xyz qqq"])[0][0][0] == "Not in library"  # shares nothing with any ayah
     _check_ranking(m.rank(["anything"])[0])
+
+
+def test_ensemble_averages_probabilities():
+    emb = EmbeddingModel("fake", encoder=fake_encoder, name="fake")
+    m = EnsembleModel([emb, TfidfModel()]).fit(TEXTS, LABELS)
+    r = m.rank(["the right path"])[0]
+    assert r[0][0] == "Q1:6"
+    _check_ranking(r)
+    assert abs(sum(s for _, s in r) - 1) < 1e-6  # still probabilities after averaging
+    one = emb.rank(["the right path"])[0]
+    two = m.models[1].rank(["the right path"])[0]
+    expected = (dict(one)["Q1:6"] + dict(two)["Q1:6"]) / 2
+    assert abs(dict(r)["Q1:6"] - expected) < 1e-9

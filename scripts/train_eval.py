@@ -4,6 +4,9 @@ Usage (from the project folder, with .venv active):
     python scripts/train_eval.py                    # Model 0 and A: no download, ~10 seconds
     python scripts/train_eval.py --models 0,A,B,C   # all four; first run downloads B and C
     python scripts/train_eval.py --checked-only     # train only on reviewed questions
+    python scripts/train_eval.py --models C,D --extra EXTRA.csv
+        adds extra training files (train only), for example
+        data/questions/al-fatihah-synthetic-roman-extra.csv
 
 Test set:
     data/questions/al-fatihah-human.csv exists  -> classmates' questions (the real test)
@@ -22,7 +25,15 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 
 from pol.metrics import confusion_markdown, evaluate, plot_confusion
-from pol.models import BGE_M3, MINILM, EmbeddingModel, MatchModel, TfidfModel, save_model
+from pol.models import (
+    BGE_M3,
+    MINILM,
+    EmbeddingModel,
+    EnsembleModel,
+    MatchModel,
+    TfidfModel,
+    save_model,
+)
 from pol.questions import LANGUAGES, load_questions
 
 TRAIN = Path("data/questions/al-fatihah-synthetic.csv")
@@ -50,7 +61,10 @@ def build(code: str):
         return EmbeddingModel(MINILM, name="B: MiniLM embeddings")
     if code == "C":
         return EmbeddingModel(BGE_M3, name="C: BGE-M3 embeddings")
-    raise SystemExit(f"Unknown model {code!r}: use 0, A, B or C")
+    if code == "D":
+        bge = EmbeddingModel(BGE_M3, name="C: BGE-M3 embeddings")
+        return EnsembleModel([bge, TfidfModel()], name="D: BGE-M3 + TF-IDF")
+    raise SystemExit(f"Unknown model {code!r}: use 0, A, B, C or D")
 
 
 def pct(x: float) -> str:
@@ -60,8 +74,10 @@ def pct(x: float) -> str:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # so Windows terminals print Arabic and Urdu
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--models", default="0,A", help="comma-separated: 0, A, B, C")
+    ap.add_argument("--models", default="0,A", help="comma-separated: 0, A, B, C, D")
     ap.add_argument("--checked-only", action="store_true", help="train on reviewed rows only")
+    ap.add_argument("--extra", action="append", default=[],
+                    help="extra training CSV; added to TRAIN only, never to the test set")
     ap.add_argument("--out", default="ml/results")
     args = ap.parse_args()
 
@@ -73,6 +89,12 @@ def main() -> None:
         labels = [q.answer for q in train]
         train, test = train_test_split(train, test_size=0.2, random_state=42, stratify=labels)
         test_name = f"DEV ONLY: {len(test)} held-out synthetic questions (optimistic)"
+    # Extra files join the training set only AFTER the split, so the test set stays identical
+    # and runs with and without extras can be compared fairly.
+    for path in args.extra:
+        more = load_questions(path, checked_only=args.checked_only)
+        train = list(train) + more
+        print(f"+ {len(more)} extra training questions from {path}")
     print(f"Train: {len(train)} questions | Test: {test_name}\n")
 
     results, best_name, best_model = {}, None, None
@@ -100,7 +122,8 @@ def main() -> None:
         "# Al-Fatihah question -> ayah: results",
         "",
         f"- **Train:** {len(train)} synthetic questions (written by Claude"
-        + (", reviewed" if args.checked_only else "") + ")",
+        + (", reviewed" if args.checked_only else "") + ")"
+        + (f", including extras: {', '.join(args.extra)}" if args.extra else ""),
         f"- **Test:** {test_name}",
         f"- **Best model:** {best_name}",
         "",
