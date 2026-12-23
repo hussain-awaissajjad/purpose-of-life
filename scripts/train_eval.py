@@ -1,0 +1,123 @@
+"""Train the question -> ayah models and compare them.
+
+Usage (from the project folder, with .venv active):
+    python scripts/train_eval.py                    # Model 0 and A: no download, ~10 seconds
+    python scripts/train_eval.py --models 0,A,B,C   # all four; first run downloads B and C
+    python scripts/train_eval.py --checked-only     # train only on reviewed questions
+
+Test set:
+    data/questions/al-fatihah-human.csv exists  -> classmates' questions (the real test)
+    otherwise                                   -> 20% of the synthetic questions (DEV only)
+
+Writes ml/results/report.md, results.json, confusion_best.png and ml/models/best.joblib.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from sklearn.model_selection import train_test_split
+
+from pol.metrics import confusion_markdown, evaluate, plot_confusion
+from pol.models import BGE_M3, MINILM, EmbeddingModel, MatchModel, TfidfModel, save_model
+from pol.questions import LANGUAGES, load_questions
+
+TRAIN = Path("data/questions/al-fatihah-synthetic.csv")
+HUMAN = Path("data/questions/al-fatihah-human.csv")
+TRANSLATIONS = Path("data/raw/al-fatihah-translations.json")
+LIBRARY = Path("data/library/quran.json")
+
+
+def ayah_descriptions() -> dict[str, str]:
+    """English + Urdu translation (+ the Arabic, if Brick 1's library exists) for each ayah."""
+    tr = json.loads(TRANSLATIONS.read_text(encoding="utf-8"))["ayat"]
+    arabic = {}
+    if LIBRARY.exists():
+        lib = json.loads(LIBRARY.read_text(encoding="utf-8"))
+        arabic = {a["id"]: a["text"] for a in lib["ayat"] if a["surah"] == 1}
+    return {k: f"{v['en']} {v['ur']} {arabic.get(k, '')}" for k, v in tr.items()}
+
+
+def build(code: str):
+    if code == "0":
+        return MatchModel(ayah_descriptions())
+    if code == "A":
+        return TfidfModel()
+    if code == "B":
+        return EmbeddingModel(MINILM, name="B: MiniLM embeddings")
+    if code == "C":
+        return EmbeddingModel(BGE_M3, name="C: BGE-M3 embeddings")
+    raise SystemExit(f"Unknown model {code!r}: use 0, A, B or C")
+
+
+def pct(x: float) -> str:
+    return f"{100 * x:.1f}%"
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # so Windows terminals print Arabic and Urdu
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--models", default="0,A", help="comma-separated: 0, A, B, C")
+    ap.add_argument("--checked-only", action="store_true", help="train on reviewed rows only")
+    ap.add_argument("--out", default="ml/results")
+    args = ap.parse_args()
+
+    train = load_questions(TRAIN, checked_only=args.checked_only)
+    if HUMAN.exists():
+        test = load_questions(HUMAN)
+        test_name = f"{len(test)} human questions written by classmates (real test)"
+    else:
+        labels = [q.answer for q in train]
+        train, test = train_test_split(train, test_size=0.2, random_state=42, stratify=labels)
+        test_name = f"DEV ONLY: {len(test)} held-out synthetic questions (optimistic)"
+    print(f"Train: {len(train)} questions | Test: {test_name}\n")
+
+    results, best_name, best_model = {}, None, None
+    for code in [c.strip() for c in args.models.split(",") if c.strip()]:
+        model = build(code)
+        print(f"Training {model.name} ...", flush=True)
+        model.fit([q.text for q in train], [q.answer for q in train])
+        ranks = model.rank([q.text for q in test])
+        r = evaluate([q.answer for q in test], ranks, [q.language for q in test])
+        results[model.name] = r
+        print(f"  accuracy {pct(r['accuracy'])} | top-2 {pct(r['top2'])} "
+              f"| macro-F1 {pct(r['macro_f1'])}")
+        if best_name is None or r["accuracy"] > results[best_name]["accuracy"]:
+            best_name, best_model = model.name, model
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    Path("ml/models").mkdir(parents=True, exist_ok=True)
+    save_model(best_model, "ml/models/best.joblib")
+    title = f"{best_name} | {test_name}"
+    plot_confusion(results[best_name], str(out / "confusion_best.png"), title)
+
+    langs = [lang for lang in LANGUAGES if any(lang in r["per_language"] for r in results.values())]
+    lines = [
+        "# Al-Fatihah question -> ayah: results",
+        "",
+        f"- **Train:** {len(train)} synthetic questions (written by Claude"
+        + (", reviewed" if args.checked_only else "") + ")",
+        f"- **Test:** {test_name}",
+        f"- **Best model:** {best_name}",
+        "",
+        "| Model | Accuracy | Top-2 | Macro-F1 | " + " | ".join(langs) + " |",
+        "| --- | --- | --- | --- |" + " --- |" * len(langs),
+    ]
+    for name, r in results.items():
+        per = [pct(r["per_language"][lang]["accuracy"]) + f" (n={r['per_language'][lang]['n']})"
+               if lang in r["per_language"] else "-" for lang in langs]
+        lines.append(f"| {name} | {pct(r['accuracy'])} | {pct(r['top2'])} | {pct(r['macro_f1'])} | "
+                     + " | ".join(per) + " |")
+    lines += ["", f"## Where the best model gets confused ({best_name})", "",
+              confusion_markdown(results[best_name]), "", "![confusion](confusion_best.png)"]
+    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "results.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+    print(f"\nBest: {best_name}. Saved ml/models/best.joblib and {out}/report.md")
+
+
+if __name__ == "__main__":
+    main()

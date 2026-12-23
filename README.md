@@ -42,12 +42,33 @@ Then download the Tanzil Uthmani text into `data/raw/quran-uthmani.txt` (see `da
 python scripts/import_tanzil.py
 ```
 
+## Brick M: the demo model (question -> ayah, Surah Al-Fatihah)
+
+```bash
+python scripts/train_eval.py                  # Model 0 + A, ~10 seconds, no download
+pip install -e ".[ml]"                         # once: adds sentence-transformers for B and C
+python scripts/train_eval.py --models 0,A,B,C  # all four; first run downloads B and C
+python scripts/ask.py "Sirat-e-Mustaqeem kya hai?"
+```
+
+| Model | How it works | Training |
+| --- | --- | --- |
+| 0 | Compares the question with each ayah's translation | None (only a threshold) |
+| A | Character TF-IDF + logistic regression | 315 questions |
+| B | Multilingual MiniLM embeddings + logistic regression | 315 questions |
+| C | BGE-M3 embeddings + logistic regression | 315 questions |
+
+Training data: 315 synthetic questions written by Claude and reviewed by hand.
+Test data: questions written by classmates (`data/questions/al-fatihah-human.csv`).
+Until that file exists, the script tests on 20% of the synthetic questions and says so.
+Results go to `ml/results/report.md` with a confusion-matrix PNG.
+
 ## Roadmap
 
 | Brick | What | Status |
 | --- | --- | --- |
 | 1 | Qur'an library from Tanzil, with tests and fingerprint | Done (needs the Tanzil file) |
-| M | Demo model: question → ayah for Al-Fatihah | Next |
+| M | Demo model: question → ayah for Al-Fatihah (models 0, A, B, C) | In progress |
 | 2 | Translations + sources register | After the demo |
 | 3 | Arabic normaliser | |
 | 4 | Keyword search (BM25) | |

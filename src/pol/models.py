@@ -1,0 +1,175 @@
+"""Question -> ayah models for the Al-Fatihah demo.
+
+Every model has the same two methods:
+    fit(texts, labels)  learns from labelled questions
+    rank(texts)         returns, for each question, [(label, score), ...] best first
+
+Model 0  MatchModel      no training: compares the question with each ayah's translation
+Model A  TfidfModel      character n-grams + logistic regression (fast, no download)
+Model B  EmbeddingModel  multilingual MiniLM sentence embeddings + logistic regression
+Model C  EmbeddingModel  BGE-M3 sentence embeddings + logistic regression
+
+The models only ever output a label such as "Q1:6". The app then pastes that ayah's exact
+text from the library, so no model can write or change Qur'an text.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+
+import joblib
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+from pol.questions import NOT_IN_LIBRARY
+from pol.textnorm import normalize
+
+Ranking = list[tuple[str, float]]
+Encoder = Callable[[list[str]], np.ndarray]
+
+MINILM = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+BGE_M3 = "BAAI/bge-m3"
+
+
+def _sorted(classes: Sequence[str], scores: Sequence[float]) -> Ranking:
+    pairs = [(str(c), float(s)) for c, s in zip(classes, scores, strict=True)]
+    return sorted(pairs, key=lambda p: p[1], reverse=True)
+
+
+def _char_tfidf() -> TfidfVectorizer:
+    # char_wb = character pieces inside word boundaries, 2 to 5 letters long.
+    # Pieces like "hida", "ہدای" and "rahm" survive spelling differences and work for all
+    # four languages, including Roman Urdu, where spelling is never fixed.
+    return TfidfVectorizer(
+        analyzer="char_wb", ngram_range=(2, 5), preprocessor=normalize, sublinear_tf=True
+    )
+
+
+def sentence_transformer_encoder(model_name: str) -> Encoder:
+    """Load a sentence-transformers model (downloads once, then cached) as an encoder."""
+    from sentence_transformers import (
+        SentenceTransformer,  # optional dependency: pip install -e ".[ml]"
+    )
+
+    model = SentenceTransformer(model_name)
+
+    def encode(texts: list[str]) -> np.ndarray:
+        return model.encode(
+            texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False
+        )
+
+    return encode
+
+
+class TfidfModel:
+    """Model A: character TF-IDF + logistic regression."""
+
+    name = "A: TF-IDF characters"
+
+    def __init__(self) -> None:
+        self.pipe = Pipeline([
+            ("tfidf", _char_tfidf()),
+            # class_weight="balanced" stops the bigger "Not in library" class from dominating.
+            ("clf", LogisticRegression(max_iter=3000, C=10, class_weight="balanced")),
+        ])
+
+    def fit(self, texts: list[str], labels: list[str]) -> TfidfModel:
+        self.pipe.fit(texts, labels)
+        return self
+
+    def rank(self, texts: list[str]) -> list[Ranking]:
+        probs = self.pipe.predict_proba(texts)
+        return [_sorted(self.pipe.classes_, p) for p in probs]
+
+
+class EmbeddingModel:
+    """Models B and C: a pretrained multilingual encoder + logistic regression.
+
+    The encoder turns each question into a vector of numbers that captures its meaning, in any
+    language. Only the small classifier on top is trained on our questions.
+    """
+
+    def __init__(self, encoder_name: str, encoder: Encoder | None = None, name: str = "") -> None:
+        self.encoder_name = encoder_name
+        self._encoder = encoder
+        self.name = name or f"embeddings: {encoder_name}"
+        self.clf = LogisticRegression(max_iter=3000, C=10, class_weight="balanced")
+
+    @property
+    def encoder(self) -> Encoder:
+        if self._encoder is None:  # loaded only when first needed, and again after load_model
+            self._encoder = sentence_transformer_encoder(self.encoder_name)
+        return self._encoder
+
+    def fit(self, texts: list[str], labels: list[str]) -> EmbeddingModel:
+        self.clf.fit(self.encoder(list(texts)), labels)
+        return self
+
+    def rank(self, texts: list[str]) -> list[Ranking]:
+        probs = self.clf.predict_proba(self.encoder(list(texts)))
+        return [_sorted(self.clf.classes_, p) for p in probs]
+
+    def __getstate__(self) -> dict:  # save the classifier, not the big encoder
+        state = self.__dict__.copy()
+        state["_encoder"] = None
+        return state
+
+
+class MatchModel:
+    """Model 0: no training. Scores each ayah by how similar its translation is to the question.
+
+    `descriptions` maps each ayah label to the text that describes it (English + Urdu
+    translation, and the Arabic if available). The only thing fit() chooses is the threshold:
+    when even the best ayah scores below it, the answer is "Not in library".
+    """
+
+    name = "0: Match translations (no training)"
+
+    def __init__(self, descriptions: dict[str, str], encoder: Encoder | None = None) -> None:
+        self.labels = list(descriptions)
+        self.encoder = encoder
+        texts = [descriptions[k] for k in self.labels]
+        if encoder is None:
+            self.vectorizer = _char_tfidf().fit(texts)
+            self.desc = self.vectorizer.transform(texts)
+        else:
+            self.vectorizer = None
+            self.desc = np.asarray(encoder(texts))
+        self.threshold = 0.0
+
+    def _similarity(self, texts: list[str]) -> np.ndarray:
+        if self.encoder is None:
+            q = self.vectorizer.transform(texts)
+            return (q @ self.desc.T).toarray()  # TF-IDF rows are unit length: dot = cosine
+        q = np.asarray(self.encoder(list(texts)))
+        return q @ self.desc.T
+
+    def fit(self, texts: list[str], labels: list[str]) -> MatchModel:
+        sims = self._similarity(texts)
+        best = sims.max(axis=1)
+        top = [self.labels[i] for i in sims.argmax(axis=1)]
+        gold = np.array(labels)
+
+        def accuracy(t: float) -> float:
+            pred = np.where(best < t, NOT_IN_LIBRARY, top)
+            return float((pred == gold).mean())
+
+        grid = np.round(np.arange(0.0, 1.0, 0.01), 2)
+        self.threshold = float(max(grid, key=accuracy))
+        return self
+
+    def rank(self, texts: list[str]) -> list[Ranking]:
+        sims = self._similarity(texts)
+        # "Not in library" competes with the threshold as its score.
+        labels = self.labels + [NOT_IN_LIBRARY]
+        return [_sorted(labels, list(row) + [self.threshold]) for row in sims]
+
+
+def save_model(model: object, path: str) -> None:
+    joblib.dump(model, path)
+
+
+def load_model(path: str) -> object:
+    return joblib.load(path)
