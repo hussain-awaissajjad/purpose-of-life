@@ -8,9 +8,15 @@ Usage (from the project folder, with .venv active):
         adds extra training files (train only), for example
         data/questions/al-fatihah-synthetic-roman-extra.csv
 
-Test set:
-    data/questions/al-fatihah-human.csv exists  -> classmates' questions (the real test)
+Test set (first match wins):
+    --test FILE                                 -> that file, described by --test-name
+    data/questions/al-fatihah-human.csv exists  -> questions written by people (the real test)
     otherwise                                   -> 20% of the synthetic questions (DEV only)
+
+Example for the 5 January demo:
+    python scripts/train_eval.py --models 0,A,B,C,D --test data/questions/al-fatihah-test-100.csv
+        --test-name "Set-100, written separately from training"
+        --extra data/questions/al-fatihah-synthetic-roman-extra.csv
 
 Writes ml/results/report.md, results.json, confusion_best.png and ml/models/best.joblib.
 Every run is also archived in ml/results/runs/<date_time>/ and logged as one row in
@@ -40,6 +46,7 @@ from pol.models import (
     save_model,
 )
 from pol.questions import LANGUAGES, load_questions
+from pol.textnorm import normalize
 
 TRAIN = Path("data/questions/al-fatihah-synthetic.csv")
 HUMAN = Path("data/questions/al-fatihah-human.csv")
@@ -83,13 +90,18 @@ def main() -> None:
     ap.add_argument("--checked-only", action="store_true", help="train on reviewed rows only")
     ap.add_argument("--extra", action="append", default=[],
                     help="extra training CSV; added to TRAIN only, never to the test set")
+    ap.add_argument("--test", help="test CSV to use instead of the default")
+    ap.add_argument("--test-name", help="how the report describes the test set")
     ap.add_argument("--out", default="ml/results")
     args = ap.parse_args()
 
     train = load_questions(TRAIN, checked_only=args.checked_only)
-    if HUMAN.exists():
+    if args.test:
+        test = load_questions(args.test)
+        test_name = f"{len(test)} questions: {args.test_name or args.test}"
+    elif HUMAN.exists():
         test = load_questions(HUMAN)
-        test_name = f"{len(test)} human questions written by classmates (real test)"
+        test_name = f"{len(test)} questions written by people (real test)"
     else:
         labels = [q.answer for q in train]
         train, test = train_test_split(train, test_size=0.2, random_state=42, stratify=labels)
@@ -100,6 +112,13 @@ def main() -> None:
         more = load_questions(path, checked_only=args.checked_only)
         train = list(train) + more
         print(f"+ {len(more)} extra training questions from {path}")
+    # Leakage guard: a training question identical to a test question (after normalising)
+    # would let the model see the exam in advance. Drop it from TRAINING; the test stays whole.
+    test_keys = {normalize(q.text) for q in test}
+    leaked = [q for q in train if normalize(q.text) in test_keys]
+    if leaked:
+        train = [q for q in train if normalize(q.text) not in test_keys]
+        print(f"- removed {len(leaked)} training questions identical to a test question")
     print(f"Train: {len(train)} questions | Test: {test_name}\n")
 
     results, best_name, best_model = {}, None, None
@@ -156,7 +175,7 @@ def archive_run(out: Path, args, train_size: int, test_name: str, results: dict,
     for name in ("report.md", "results.json", "confusion_best.png"):
         shutil.copy(out / name, run_dir / name)
     settings = {"models": args.models, "extra": args.extra, "checked_only": args.checked_only,
-                "train_size": train_size, "test": test_name}
+                "test_file": args.test, "train_size": train_size, "test": test_name}
     (run_dir / "settings.json").write_text(json.dumps(settings, indent=1), encoding="utf-8")
 
     log = out / "runs.csv"

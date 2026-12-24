@@ -1,0 +1,10 @@
+{
+ "models": "0,A,B,C,D",
+ "extra": [
+  "data/questions/al-fatihah-synthetic-roman-extra.csv"
+ ],
+ "checked_only": false,
+ "test_file": "data/questions/al-fatihah-test-100.csv",
+ "train_size": 372,
+ "test": "98 questions: Set-100, written separately from training"
+}

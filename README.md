@@ -3,7 +3,7 @@
 A Qur'an and hadith study app in Urdu, English and Arabic, and the research platform behind it.
 Every point links to its source, and Qur'an and hadith text is always pasted from the library, never written by AI.
 
-![CI](https://github.com/hussain-awaissajjad/purpose-of-life/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/YOUR-USERNAME/purpose-of-life/actions/workflows/ci.yml/badge.svg)
 
 ## Principles
 
@@ -67,6 +67,23 @@ Until that file exists, the script tests on 20% of the synthetic questions and s
 Results go to `ml/results/report.md` with a confusion-matrix PNG. Every run is also archived in
 `ml/results/runs/<date_time>/` and logged in `ml/results/runs.csv`; what each run meant is
 written up in [docs/lab-notebook.md](docs/lab-notebook.md).
+
+## Brick API: the app
+
+```bash
+python scripts/serve.py          # loads ml/models/best.joblib, then open http://127.0.0.1:8000
+python scripts/serve.py --phone  # also open it on your phone (same Wi-Fi): http://<laptop IP>:8000
+```
+
+| Endpoint | What it returns |
+| --- | --- |
+| `GET /` | The Al-Fatihah web page (`app/index.html`) |
+| `POST /ask` `{"question": "..."}` | The ayah label, confidence, top 3 guesses and the exact ayah text |
+| `GET /surah/1` | All 7 ayat: Arabic (Tanzil), Urdu (Maududi), English (Saheeh International) |
+| `GET /health` | Server status and the loaded model |
+
+The model only returns a label; the server attaches the ayah text from `data/library/quran.json`.
+Questions are not stored. Interactive API docs: http://127.0.0.1:8000/docs
 
 ## Roadmap
 

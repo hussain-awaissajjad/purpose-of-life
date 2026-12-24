@@ -1,0 +1,99 @@
+﻿Question,Language,Answer,Writer,Split,Checked,Notes,Sheet row
+What should I say before I begin a task?,English,Q1:1,Set-100,test,,,2
+"What does ""Bismillah"" mean?",English,Q1:1,Set-100,test,,,3
+Whose name should I remember when starting something?,English,Q1:1,Set-100,test,,,4
+Why do Muslims begin with Allah's name?,English,Q1:1,Set-100,test,,,5
+"What does ""Ar-Rahman"" tell us about Allah?",English,Q1:3,Set-100,test,,Label changed Q1:1 -> Q1:3 (Guide rule 4: about Allah's mercy itself),6
+"What does ""Ar-Raheem"" mean?",English,Q1:3,Set-100,test,,Label changed Q1:1 -> Q1:3 (Guide rule 4: about Allah's mercy itself),7
+Is Allah described as merciful in the opening of the surah?,English,Q1:1,Set-100,test,,,8
+Who deserves every kind of praise?,English,Q1:2,Set-100,test,,,10
+Who is the Lord of all the worlds?,English,Q1:2,Set-100,test,,,11
+To whom should I give all praise?,English,Q1:2,Set-100,test,,,12
+"What does ""Rabb al-Alamin"" mean?",English,Q1:2,Set-100,test,,,13
+Who is the Lord of all creation?,English,Q1:2,Set-100,test,,,14
+Why should I praise Allah?,English,Q1:2,Set-100,test,,,15
+"What does ""Alhamdulillah"" mean in this ayah?",English,Q1:2,Set-100,test,,,16
+Which verse calls Allah the Entirely Merciful and Especially Merciful?,English,Q1:3,Set-100,test,,,17
+Does Allah's mercy appear again after the first ayah?,English,Q1:3,Set-100,test,,,18
+What does this surah say about Allah's mercy?,English,Q1:3,Set-100,test,,,19
+Who is the Most Merciful?,English,Q1:3,Set-100,test,,,20
+"What does ""Ar-Rahman Ar-Raheem"" mean in this verse?",English,Q1:3,Set-100,test,,,21
+Who is the Sovereign of the Day of Recompense?,English,Q1:4,Set-100,test,,,22
+Who has authority on the Day of Judgment?,English,Q1:4,Set-100,test,,,23
+"What does ""Maaliki Yawmid-Deen"" mean?",English,Q1:4,Set-100,test,,,24
+Who will be the owner of the Day when everyone is repaid?,English,Q1:4,Set-100,test,,,25
+Which ayah mentions the Day of Recompense?,English,Q1:4,Set-100,test,,,26
+Who alone should we worship?,English,Q1:5,Set-100,test,,,27
+To whom should I turn when I need help?,English,Q1:5,Set-100,test,,,28
+"What promise do we make when we say ""You alone we worship""?",English,Q1:5,Set-100,test,,,29
+Can we ask Allah for help according to this surah?,English,Q1:5,Set-100,test,,,30
+"What does ""Iyyaka nasta'een"" mean?",English,Q1:5,Set-100,test,,,31
+Whom do we worship and ask for help?,English,Q1:5,Set-100,test,,,32
+"When I feel unsure about my next step, what should I ask Allah for?",English,Q1:6,Set-100,test,,,33
+How many rakats are in Fajr prayer?,English,Not in library,Set-100,test,,,34
+Kaam shuru karte waqt sab se pehle kya kehna chahiye?,Roman Urdu,Q1:1,Set-100,test,,,35
+"""Bismillah"" ka asal matlab kya hai?",Roman Urdu,Q1:1,Set-100,test,,,36
+Koi naya kaam shuru karun to kis ka naam loon?,Roman Urdu,Q1:1,Set-100,test,,,37
+Allah ko Ar-Rahman aur Ar-Raheem kyun kaha jata hai?,Roman Urdu,Q1:3,Set-100,test,,Label changed Q1:1 -> Q1:3 (Guide rule 4: about Allah's mercy itself),38
+Bismillah mein Allah ki kaunsi sifat bayan hui hai?,Roman Urdu,Q1:1,Set-100,test,,,39
+Surah ke shuru mein Allah ke kin naamon ka zikr aata hai?,Roman Urdu,Q1:1,Set-100,test,,,40
+Har tareef ka mustahiq kaun hai?,Roman Urdu,Q1:2,Set-100,test,,,41
+Allah ko Rabb-ul-Alameen kehne ka kya matlab hai?,Roman Urdu,Q1:2,Set-100,test,,,42
+Saare jahan ka paalne wala kaun hai?,Roman Urdu,Q1:2,Set-100,test,,,43
+Humein Allah ki tareef kyun karni chahiye?,Roman Urdu,Q1:2,Set-100,test,,,44
+Alhamdulillah ka matlab is ayat mein kya hai?,Roman Urdu,Q1:2,Set-100,test,,,45
+Tamam jahanon ka Rabb kaun hai?,Roman Urdu,Q1:2,Set-100,test,,,46
+Allah ki rehmat ka zikr dobara kis ayat mein aata hai?,Roman Urdu,Q1:3,Set-100,test,,,47
+Ar-Rahman Ar-Raheem ka matlab kya hai?,Roman Urdu,Q1:3,Set-100,test,,,48
+Kya Allah nihayat meherban hai?,Roman Urdu,Q1:3,Set-100,test,,,49
+Allah ki rehmat ke bare mein Surah Fatiha kya batati hai?,Roman Urdu,Q1:3,Set-100,test,,,50
+Yaum-id-Deen ka malik kaun hai?,Roman Urdu,Q1:4,Set-100,test,,,51
+Roz-e-hisaab ka ikhtiyar kis ke paas hai?,Roman Urdu,Q1:4,Set-100,test,,,52
+Maalik-e-Yaum-id-Deen ka matlab kya hota hai?,Roman Urdu,Q1:4,Set-100,test,,,53
+Qayamat ke din asal badshah kaun hoga?,Roman Urdu,Q1:4,Set-100,test,,,54
+Humein ibadat kis ki karni chahiye?,Roman Urdu,Q1:5,Set-100,test,,,55
+Jab kisi mushkil mein phans jaoon to kis se madad maangoon?,Roman Urdu,Q1:5,Set-100,test,,,56
+"""Iyyaka na'budu"" ka matlab kya hai?",Roman Urdu,Q1:5,Set-100,test,,,57
+Kya is ayat mein sirf Allah ki ibadat ka wada hai?,Roman Urdu,Q1:5,Set-100,test,,,58
+"""Wa iyyaka nasta'een"" ka matlab kya hota hai?",Roman Urdu,Q1:5,Set-100,test,,,59
+Ibadat aur madad maangne ke hawale se yeh ayat kya sikhati hai?,Roman Urdu,Q1:5,Set-100,test,,,60
+Mujhe hidayat aur seedha rasta kis se maangna chahiye?,Roman Urdu,Q1:6,Set-100,test,,,61
+Jab main bhatak raha hoon to Allah se kya dua karun?,Roman Urdu,Q1:6,Set-100,test,,,62
+Sirat-e-Mustaqeem ka matlab kya hai?,Roman Urdu,Q1:6,Set-100,test,,,63
+Sahi rasta aur gumrahi se bachne ke bare mein kaunsi ayat hai?,Roman Urdu,Q1:7,Set-100,test,,,64
+Ramadan kis Islamic mahine mein aata hai?,Roman Urdu,Not in library,Set-100,test,,,65
+Zakat ki minimum miqdaar kitni hai?,Roman Urdu,Not in library,Set-100,test,,,66
+Maghrib ki namaz mein kitni farz rakat hoti hain?,Roman Urdu,Not in library,Set-100,test,,,67
+کام شروع کرنے سے پہلے اللہ کا کون سا نام لینا چاہیے؟,Urdu,Q1:1,Set-100,test,,,68
+بسم اللہ الرحمن الرحیم کا سادہ مطلب کیا ہے؟,Urdu,Q1:1,Set-100,test,,,69
+ہم کسی کام کا آغاز اللہ کے نام سے کیوں کرتے ہیں؟,Urdu,Q1:1,Set-100,test,,,71
+اللہ کو رحمان اور رحیم کہنے سے کیا سمجھ آتا ہے؟,Urdu,Q1:3,Set-100,test,,Label changed Q1:1 -> Q1:3 (Guide rule 4: about Allah's mercy itself),72
+ہر قسم کی حمد و ثنا کس کے لیے ہے؟,Urdu,Q1:2,Set-100,test,,,73
+رب العالمین سے کیا مراد ہے؟,Urdu,Q1:2,Set-100,test,,,74
+کون تمام جہانوں کا پروردگار ہے؟,Urdu,Q1:2,Set-100,test,,,75
+الحمدللہ کا اس آیت میں کیا مطلب ہے؟,Urdu,Q1:2,Set-100,test,,,76
+اللہ کی تعریف اور شکر کس آیت میں بیان ہوا ہے؟,Urdu,Q1:2,Set-100,test,,,77
+اللہ کی رحمت اور مہربانی کا دوبارہ ذکر کہاں آیا ہے؟,Urdu,Q1:3,Set-100,test,,,78
+الرحمن الرحیم کا کیا مفہوم ہے؟,Urdu,Q1:3,Set-100,test,,,79
+کون بہت زیادہ مہربان ہے؟,Urdu,Q1:3,Set-100,test,,,80
+روزِ جزا کا مالک کون ہے؟,Urdu,Q1:4,Set-100,test,,,81
+قیامت کے دن حساب و جزا کا اختیار کس کے پاس ہے؟,Urdu,Q1:4,Set-100,test,,,82
+مالک یوم الدین کا مطلب آسان الفاظ میں کیا ہے؟,Urdu,Q1:4,Set-100,test,,,83
+روزِ جزا کے دن کس کی بادشاہی ہوگی؟,Urdu,Q1:4,Set-100,test,,,84
+عبادت کا اصل حق دار کون ہے؟,Urdu,Q1:5,Set-100,test,,,85
+جب مجھے مدد چاہیے ہو تو کس سے مانگنی چاہیے؟,Urdu,Q1:5,Set-100,test,,,86
+ہم صرف اللہ ہی کی عبادت کرنے کا عہد کہاں کرتے ہیں؟,Urdu,Q1:5,Set-100,test,,,87
+اس آیت میں اللہ سے مدد مانگنے کے بارے میں کیا کہا گیا ہے؟,Urdu,Q1:5,Set-100,test,,,88
+"""ہم تیری ہی عبادت کرتے ہیں"" کا مفہوم کیا ہے؟",Urdu,Q1:5,Set-100,test,,,89
+سیدھی راہ کی رہنمائی مانگنے کے لیے کون سی دعا ہے؟,Urdu,Q1:6,Set-100,test,,,90
+جب مجھے صحیح اور غلط میں الجھن ہو تو اللہ سے کیا مانگوں؟,Urdu,Q1:6,Set-100,test,,,91
+صراط مستقیم کا آسان مطلب کیا ہے؟,Urdu,Q1:6,Set-100,test,,,92
+اللہ سے ہدایت مانگنے کا ذکر کس آیت میں ہے؟,Urdu,Q1:6,Set-100,test,,,93
+انسان کو کس راستے پر چلنے کی دعا کرنی چاہیے؟,Urdu,Q1:6,Set-100,test,,,94
+کن لوگوں کے راستے پر چلنے کی دعا مانگی گئی ہے؟,Urdu,Q1:7,Set-100,test,,,95
+اللہ نے کن لوگوں پر اپنا فضل فرمایا؟,Urdu,Q1:7,Set-100,test,,,96
+مغضوب علیہم سے کیا مراد ہے؟,Urdu,Q1:7,Set-100,test,,,97
+ضالین کا کیا مطلب ہے؟,Urdu,Q1:7,Set-100,test,,,98
+قرآن مجید میں کل کتنی سورتیں ہیں؟,Urdu,Not in library,Set-100,test,,,99
+سورۃ الفاتحہ کو ہر رکعت میں پڑھنے کی کیا حکمت ہے؟,Urdu,Not in library,Set-100,test,,Labelled Not in library (whole-surah question; answered by hadith or fiqh),100
+پوری سورۃ الفاتحہ کا مرکزی پیغام کیا ہے؟,Urdu,Not in library,Set-100,test,,Labelled Not in library (whole-surah question; no single ayah),101

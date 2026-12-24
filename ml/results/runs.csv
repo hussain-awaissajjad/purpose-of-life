@@ -1,0 +1,3 @@
+run,test,train_size,extras,checked_only,best_model,best_accuracy,best_top2,all_accuracies
+2026-12-24_150034,"98 questions: Set-100, written separately from training",372,data/questions/al-fatihah-synthetic-roman-extra.csv,False,D: BGE-M3 + TF-IDF,95.9%,99.0%,0=41.8%; A=94.9%; B=72.4%; C=92.9%; D=95.9%
+2026-12-24_162632,"98 questions: Set-100, written separately from training",372,data/questions/al-fatihah-synthetic-roman-extra.csv,False,D: BGE-M3 + TF-IDF,95.9%,99.0%,0=41.8%; A=94.9%; B=72.4%; C=92.9%; D=95.9%

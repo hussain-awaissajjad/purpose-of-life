@@ -1,0 +1,29 @@
+"""Start the Purpose of Life app.
+
+Usage (from the project folder, with .venv active):
+    python scripts/serve.py
+Then open http://127.0.0.1:8000 in your browser. Stop with Ctrl+C.
+
+To open it on your phone (same Wi-Fi): python scripts/serve.py --phone
+then open http://<your laptop's IP>:8000 on the phone (find the IP with: ipconfig).
+"""
+
+from __future__ import annotations
+
+import argparse
+
+import uvicorn
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--phone", action="store_true", help="also reachable from your phone on Wi-Fi")
+    ap.add_argument("--port", type=int, default=8000)
+    args = ap.parse_args()
+    host = "0.0.0.0" if args.phone else "127.0.0.1"
+    print(f"Loading the model (BGE-M3 can take 10-30 seconds)... then open http://127.0.0.1:{args.port}")
+    uvicorn.run("pol.api:app", host=host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()
