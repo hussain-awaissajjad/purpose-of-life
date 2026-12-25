@@ -95,5 +95,5 @@ Maghrib ki namaz mein kitni farz rakat hoti hain?,Roman Urdu,Not in library,Set-
 مغضوب علیہم سے کیا مراد ہے؟,Urdu,Q1:7,Set-100,test,,,97
 ضالین کا کیا مطلب ہے؟,Urdu,Q1:7,Set-100,test,,,98
 قرآن مجید میں کل کتنی سورتیں ہیں؟,Urdu,Not in library,Set-100,test,,,99
-سورۃ الفاتحہ کو ہر رکعت میں پڑھنے کی کیا حکمت ہے؟,Urdu,Not in library,Set-100,test,,Labelled Not in library (whole-surah question; answered by hadith or fiqh),100
-پوری سورۃ الفاتحہ کا مرکزی پیغام کیا ہے؟,Urdu,Not in library,Set-100,test,,Labelled Not in library (whole-surah question; no single ayah),101
+سورۃ الفاتحہ کو ہر رکعت میں پڑھنے کی کیا حکمت ہے؟,Urdu,S1,Set-100,test,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith,100
+پوری سورۃ الفاتحہ کا مرکزی پیغام کیا ہے؟,Urdu,S1,Set-100,test,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith,101

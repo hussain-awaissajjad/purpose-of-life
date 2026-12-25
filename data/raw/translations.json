@@ -1,0 +1,47 @@
+{
+ "source": {
+  "english": "Saheeh International, via Tanzil.net",
+  "urdu": "Abul A'la Maududi, via Tanzil.net",
+  "packaged_by": "quran-json (npm, CC BY-SA 4.0)",
+  "note": "Check Tanzil's translation terms before any public or commercial use."
+ },
+ "surahs": {
+  "1": {
+   "name": "Al-Fatihah",
+   "arabic_name": "الفاتحة",
+   "meaning_en": "The Opener",
+   "meaning_ur": "کھولنے والی",
+   "ayat": 7
+  }
+ },
+ "ayat": {
+  "Q1:1": {
+   "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful",
+   "ur": "اللہ کے نام سے جو رحمان و رحیم ہے"
+  },
+  "Q1:2": {
+   "en": "[All] praise is [due] to Allah, Lord of the worlds",
+   "ur": "تعریف اللہ ہی کے لیے ہے جو تمام کائنات کا رب ہے"
+  },
+  "Q1:3": {
+   "en": "The Entirely Merciful, the Especially Merciful",
+   "ur": "رحمان اور رحیم ہے"
+  },
+  "Q1:4": {
+   "en": "Sovereign of the Day of Recompense",
+   "ur": "روز جزا کا مالک ہے"
+  },
+  "Q1:5": {
+   "en": "It is You we worship and You we ask for help",
+   "ur": "ہم تیری ہی عبادت کرتے ہیں اور تجھی سے مدد مانگتے ہیں"
+  },
+  "Q1:6": {
+   "en": "Guide us to the straight path",
+   "ur": "ہمیں سیدھا راستہ دکھا"
+  },
+  "Q1:7": {
+   "en": "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray",
+   "ur": "اُن لوگوں کا راستہ جن پر تو نے انعام فرمایا، جو معتوب نہیں ہوئے، جو بھٹکے ہوئے نہیں ہیں"
+  }
+ }
+}

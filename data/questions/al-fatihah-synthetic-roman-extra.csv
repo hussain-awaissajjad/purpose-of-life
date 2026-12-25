@@ -54,8 +54,8 @@ zakat kitni deni hoti hai,Roman Urdu,Not in library,Claude (synthetic),train,,
 roze me ghalti se paani pee liya to kya hoga,Roman Urdu,Not in library,Claude (synthetic),train,,
 ayatul kursi ka tarjuma kya hai,Roman Urdu,Not in library,Claude (synthetic),train,,
 hazrat musa ka waqia sunao,Roman Urdu,Not in library,Claude (synthetic),train,,
-fatiha ke baad ameen zor se kahein ya ahista,Roman Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-imam ke peeche fatiha parhni chahiye ya nahi,Roman Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-fatiha ko ummul quran kyu kehte hain,Roman Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+fatiha ke baad ameen zor se kahein ya ahista,Roman Urdu,Q1:7,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): Ibn Kathir explains saying Amin under this ayah
+imam ke peeche fatiha parhni chahiye ya nahi,Roman Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
+fatiha ko ummul quran kyu kehte hain,Roman Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 aaj cricket match kon jeeta,Roman Urdu,Not in library,Claude (synthetic),train,,
 shab e barat kab hai,Roman Urdu,Not in library,Claude (synthetic),train,,

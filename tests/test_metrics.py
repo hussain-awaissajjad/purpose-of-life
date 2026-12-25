@@ -17,4 +17,5 @@ def test_scores_on_a_known_example():
     assert r["per_language"]["Urdu"] == {"n": 2, "accuracy": 0.0}
     labels = r["labels"]
     assert r["confusion"][labels.index("Q1:2")][labels.index("Q1:4")] == 1
+    assert labels == ["Q1:1", "Q1:2", "Q1:4", "Q1:6", "Q1:7", "Not in library"]  # only seen labels
     assert "**Q1:6**" in confusion_markdown(r)

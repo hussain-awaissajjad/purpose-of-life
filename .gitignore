@@ -7,6 +7,18 @@ __pycache__/
 .env
 # Generated library files are rebuilt from data/raw by the scripts
 data/library/*.json
+# Scanned book pages (copyrighted): the PDF and the cut-out images stay on your computer
+data/raw/tafheem/
+data/library/tafheem/
+# The app's offline bundle and the Android copy are built by scripts/build_mobile.py
+app/data/
+Tafheem Al-Fatihah check.html
+mobile/www/
+mobile/node_modules/
+mobile/android/app/build/
+mobile/android/.gradle/
+*.keystore
+*.jks
 # Model weights and experiment runs stay out of git
 ml/runs/
 ml/models/

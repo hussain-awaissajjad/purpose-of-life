@@ -67,3 +67,12 @@ def test_ensemble_averages_probabilities():
     two = m.models[1].rank(["the right path"])[0]
     expected = (dict(one)["Q1:6"] + dict(two)["Q1:6"]) / 2
     assert abs(dict(r)["Q1:6"] - expected) < 1e-9
+
+
+def test_not_sure_line_is_chosen_by_cross_validation():
+    from pol.models import choose_min_confidence
+    texts = TEXTS * 4
+    labels = LABELS * 4
+    t = choose_min_confidence(TfidfModel, texts, labels)
+    assert 0.0 <= t <= 0.6
+    assert choose_min_confidence(TfidfModel, ["a", "b"], ["Q1:1", "Q1:2"]) == 0.40  # too few

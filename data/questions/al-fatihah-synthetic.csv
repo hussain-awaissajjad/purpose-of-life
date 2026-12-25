@@ -277,10 +277,10 @@ How do I perform wudu correctly?,English,Not in library,Claude (synthetic),train
 What percentage of my savings should I give as zakat?,English,Not in library,Claude (synthetic),train,,
 What is Ayat al-Kursi about?,English,Not in library,Claude (synthetic),train,,
 Who was the first caliph after the Prophet?,English,Not in library,Claude (synthetic),train,,
-"Why is Al-Fatihah called ""Umm al-Kitab""?",English,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-"Should I say ""Ameen"" after finishing Al-Fatihah?",English,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-Do I have to recite Al-Fatihah behind the imam?,English,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-Was Al-Fatihah revealed in Makkah or Madinah?,English,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+"Why is Al-Fatihah called ""Umm al-Kitab""?",English,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
+"Should I say ""Ameen"" after finishing Al-Fatihah?",English,Q1:7,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): Ibn Kathir explains saying Amin under this ayah
+Do I have to recite Al-Fatihah behind the imam?,English,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
+Was Al-Fatihah revealed in Makkah or Madinah?,English,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 What is the story of Prophet Yusuf?,English,Not in library,Claude (synthetic),train,,
 When does Ramadan start this year?,English,Not in library,Claude (synthetic),train,,
 How many surahs are in the Qur'an?,English,Not in library,Claude (synthetic),train,,
@@ -289,28 +289,28 @@ What time is Maghrib today?,English,Not in library,Claude (synthetic),train,,
 Wuzu ka sahi tareeqa kya hai?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Roza kin cheezon se toot jata hai?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Surah Yaseen ki fazilat kya hai?,Roman Urdu,Not in library,Claude (synthetic),train,,
-Fatiha ke baad Ameen kehna zaroori hai?,Roman Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+Fatiha ke baad Ameen kehna zaroori hai?,Roman Urdu,Q1:7,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): Ibn Kathir explains saying Amin under this ayah
 Hajj ke faraiz kitne hain?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Nabi Kareem ki paidaish kab hui?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Zakat kis par farz hai?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Janaze ki namaz kaise parhte hain?,Roman Urdu,Not in library,Claude (synthetic),train,,
 Kal ka mausam kaisa hoga?,Roman Urdu,Not in library,Claude (synthetic),train,,
-Surah Fatiha ko Ummul Kitab kyun kehte hain?,Roman Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+Surah Fatiha ko Ummul Kitab kyun kehte hain?,Roman Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 عشاء کی نماز میں کتنی رکعتیں ہیں؟,Urdu,Not in library,Claude (synthetic),train,,
 وضو کے فرائض کتنے ہیں؟,Urdu,Not in library,Claude (synthetic),train,,
 زکات کا نصاب کیا ہے؟,Urdu,Not in library,Claude (synthetic),train,,
 آیت الکرسی میں کیا بیان ہوا ہے؟,Urdu,Not in library,Claude (synthetic),train,,
 حضرت ابوبکر صدیق خلیفہ کب بنے؟,Urdu,Not in library,Claude (synthetic),train,,
-سورۃ الفاتحہ کو ام الکتاب کیوں کہتے ہیں؟,Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-کیا امام کے پیچھے سورۃ الفاتحہ پڑھنا ضروری ہے؟,Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
-سورۃ الفاتحہ کہاں نازل ہوئی، مکہ میں یا مدینہ میں؟,Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+سورۃ الفاتحہ کو ام الکتاب کیوں کہتے ہیں؟,Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
+کیا امام کے پیچھے سورۃ الفاتحہ پڑھنا ضروری ہے؟,Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
+سورۃ الفاتحہ کہاں نازل ہوئی، مکہ میں یا مدینہ میں؟,Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 روزے کی حالت میں دوا کھانا کیسا ہے؟,Urdu,Not in library,Claude (synthetic),train,,
 حضرت یوسف علیہ السلام کا قصہ کیا ہے؟,Urdu,Not in library,Claude (synthetic),train,,
 قرآن میں کتنی سورتیں ہیں؟,Urdu,Not in library,Claude (synthetic),train,,
 شب قدر کس رات کو ہوتی ہے؟,Urdu,Not in library,Claude (synthetic),train,,
-کیا سورۃ الفاتحہ کو دم کے لیے پڑھنا ثابت ہے؟,Urdu,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+کیا سورۃ الفاتحہ کو دم کے لیے پڑھنا ثابت ہے؟,Urdu,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 آج لاہور میں موسم کیسا ہے؟,Urdu,Not in library,Claude (synthetic),train,,
 كم عدد ركعات صلاة المغرب؟,Arabic,Not in library,Claude (synthetic),train,,
 ما شروط وجوب الزكاة؟,Arabic,Not in library,Claude (synthetic),train,,
-لماذا سميت الفاتحة بأم الكتاب؟,Arabic,Not in library,Claude (synthetic),train,,"About the whole surah; answered by hadith or fiqh, not by one ayah"
+لماذا سميت الفاتحة بأم الكتاب؟,Arabic,S1,Claude (synthetic),train,,Relabelled from Not in library (25 Dec 2026): whole-surah questions now get a surah label and are answered by the tafsir introductions and surah hadith
 ما قصة أصحاب الكهف؟,Arabic,Not in library,Claude (synthetic),train,,

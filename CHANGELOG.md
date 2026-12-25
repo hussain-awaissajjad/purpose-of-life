@@ -1,6 +1,153 @@
 # Changelog
 
 ## [Unreleased]
+### Brick W: the short answer (writer agent: Gemini or Claude)
+- Online, each answer in the chat starts with a short answer written only from the best
+  passages; each sentence ends with numbers that open the passage with its words marked
+- `pol/writer.py`: Gemini (free key, default) answers in a Pydantic JSON form with the words it
+  rests on; Claude uses its Citations feature. One checker for both removes sentences with no
+  source, quotes not found in the passage and quoted vocalised Arabic
+- `POST /summary`; `/health` reports whether short answers are on and which model;
+  `scripts/ask.py --summary`; `pip install -e ".[writer]"`; `GEMINI_API_KEY` or
+  `ANTHROPIC_API_KEY`, `POL_WRITER`, `POL_WRITER_MODEL`
+- Best passages are numbered; the Library page says when short answers are on and where the
+  question goes
+- Keys can be written in a `.env` file in the project folder (`.env.example`), so they work in
+  any terminal; `serve.py` prints whether short answers are on and what is missing
+- The app keeps looking for the server every 15 seconds while it is offline, and also tries
+  `http://127.0.0.1:8000` when the page was opened from another local address, so starting
+  `serve.py` after opening the page still gives online answers and short answers
+- Tested with stand-ins for both APIs: in Python, through the real SDKs against a local fake
+  server, and in the browser; 115 tests
+
+### Separate pages
+- The app is no longer one long page: a tab bar (bottom on phones, a rail on the left on laptops)
+  opens Home, Ask, Study, Read and Library, each with its own address (`#/ask`, `#/study/S1`,
+  `#/read/1/6`...), so the browser's back button goes to the previous page
+- Ask is a chat like Claude's: your questions on the right, the answers below, a composer fixed
+  at the bottom, example questions in four languages, "New chat". The chat is kept in memory only,
+  never saved; the full tafsir and hadith list under each answer is folded until opened
+- A study request in the chat answers with "Open the course", which opens the Study page
+- Study lists the courses with progress; a course has Lessons, Tafsir and Hadith views
+- Library shows the Qur'an sources, the 9 tafsirs with their scholars, the hadith, how an answer is
+  made and the build information (moved from the old footer)
+- Checked in a phone (412 px) and a laptop (1280 px) browser, offline and with the server; 103 tests
+### Brick S: study courses
+- "I want to study Surah Al-Fatihah / the Qur'an / tafsir / hadith" opens a course: introduction
+  + one lesson per ayah, each with the ayah, Maududi's note, all 9 tafsirs, the hadith and the
+  questions the tafsirs answer (159, in the reader's language; tap = the scholar's own section);
+  progress saved on the device; tafsir and hadith modes; "Study course" button in the reading list
+- 4 course answers, 103 training and 18 separate test requests in four languages; a study-word
+  rule (same in Python and JavaScript) keeps ordinary questions out of the course
+- `pol/study.py` → `app/data/study.json`; `GET /study/{n}`; `/ask` kind "course"
+- Model A: study test 88.9%, tafsir test 90.6%, Set-100 94.9%; 102 tests
+
+### Brick G: the agents
+- `pol/agents.py` + `app/js/pol-agents.js`: router, Tafheem agent, Tafsir agent, Hadith agent and
+  a checker; typed with Pydantic; Python and JavaScript identical on 248 questions (0 differences,
+  ~14 ms per question on the phone after a 0.5 s start). ADR 0004
+- Passages cut into 478 sections (sentence cuts for the one-block Urdu tafsirs); each tafsir
+  question anchored to its section; `agents.json` in the bundle (0.13 MB)
+- App: "Best passages for your question" with the scholar, the ayah, the exact words and
+  "answers questions like"; "Open in the full tafsir" opens the tab with the section marked
+- `POST /answer` on the server; `scripts/ask.py` prints the best passages
+- Tafsir tabs wrap (all 9 visible); the app and `build_mobile.py` say clearly when the 8 tafsirs
+  are not installed
+- 18 questions on "why ayah 7 after ayah 6" (4 languages); Model A: tafsir test 91.3%,
+  Set-100 93.9%; 99 tests
+
+### More Al-Fatihah tafsir questions, now also in Arabic
+- `tafsir-synthetic.csv` 365 → 956 questions: Arabic for every topic, more phrasings, and new
+  topics from Ibn Kathir (isti'adhah, anger, wudu and eating with Bismillah, Ubayy bin Ka'b,
+  Amin), Maarif-ul-Quran (the 'Ba' of Bismillah, Ghazali's ten kinds of worship, three degrees of
+  guidance, the Book and the men of Allah), Bayan ul Quran (fitrah, behind the imam, need for
+  guidance in society), Fi Zilal and Al-Muyassar. English 271, Urdu 247, Roman Urdu 245, Arabic 193
+- `tafsir-test.csv` 88 → 149 (35 Arabic), written separately; 12 Arabic off-topic questions
+- Model A, in the app: tafsir test 83.2% → 89.9% (top-2 89.3% → 96.6%), Arabic 80.0% → 94.3%;
+  Set-100 94.9% → 93.9% (one question)
+
+### Al-Fatihah only: the app grows surah by surah
+- `PACK = {1: 7}`: 9 answers (Q1:1-Q1:7, S1, Not in library). Al-Ikhlas, Al-Falaq and An-Nas are
+  out of the app until Al-Fatihah is finished; they will come back one surah at a time
+- Deleted: `quls-synthetic.csv` (564), the Quls rows of `tafsir-synthetic.csv` (193) and
+  `tafsir-test.csv` (51), 19 Quls hadith links, the Quls translations. Kept for Al-Fatihah: all 9
+  tafsirs, 12 hadith links (6 hadith), 365 tafsir questions, 88 tafsir test questions
+- 31 questions about the Quls added to `off-topic-synthetic.csv` as Not in library ("not in the
+  app yet"); new sample questions on the page
+- Model A, in the app (761 training questions): tafsir test (88) 93.2%, top-2 100%;
+  Set-100 94.9%; Urdu 93.1%, Roman Urdu 96.2%, English 93.9% on the tafsir test
+
+### Tafsir questions, whole-surah answers, a learned "not sure" line
+- `data/questions/tafsir-synthetic.csv`: 558 questions taken from the tafsir passages (English,
+  Urdu, Roman Urdu); every row names the passage that answers it (`Source`), and a test checks
+  that each source exists. `tafsir-test.csv`: 139 separate test questions. `off-topic-synthetic.csv`: 50
+- 4 whole-surah labels (`S1`, `S112`, `S113`, `S114`): 27 answers in all. The API (`/ask` kind
+  "surah", `GET /surah/{n}/details`), the phone bundle (`details.json` "surahs") and the app show
+  Maududi's introduction, each full tafsir's opening passage and the surah's hadith.
+  38 old "whole surah → Not in library" rows relabelled with a note (2 of them in Set-100)
+- `choose_min_confidence`: each model's "not sure" line by 5-fold cross-validation on the
+  training questions; saved with the model, sent by `/rank`, used by the app. The report adds
+  "In the app" accuracy. With a fixed 40%, Model A refused right answers (Set-100: 70.4% shown
+  vs 92.9% now)
+- App: low-confidence answers say "Not sure" and offer the next answers; suggestions can be a
+  whole surah. `train_eval.py --skip FILE` measures what one training file adds
+- Model A, in the app: tafsir test 77.0% → 93.5% (top-2 100%), Set-100 91.8% → 92.9%; 89 tests
+
+### Tafheem ul Quran as text (to be checked)
+- Introduction and footnotes 1-10 of Al-Fatihah typed from the scan (80 printed lines) in
+  `data/raw/tafheem/fatihah_text.txt`, kept line by line; `load_transcript` parser with checks
+- `scripts/make_tafheem_check.py`: check page with each printed line as a picture above the typed
+  line (lines found automatically, all 80 aligned)
+- App: Tafheem tab shows the text per note, the words it explains, "checked / not checked yet",
+  and the printed page one tap away; 83 tests passing
+- All 11 pieces checked against the printed pages by Hussain Awais Sajjad (25 Dec 2026): no mistakes found
+
+### Brick App: Android app + website, Model A on the phone, Model D online
+- `app/js/pol-core.js`: Model A in JavaScript (normaliser, char_wb n-grams, TF-IDF, softmax);
+  identical to Python on all 1,048 questions (0 top-1 differences, max difference 4e-8), 0.09 ms
+- `pol/mobile.py` + `scripts/build_mobile.py`: offline bundle in app/data (texts, tafsir tabs,
+  hadith, Tafheem images, Model A trained on all 939 questions), SHA-256 per file, 6.3 MB
+- One front-end (`app/js/pol-app.js`) for laptop, website and Android: asks Model D at /rank
+  when reachable, falls back to Model A on the phone; every answer says which model answered
+- `pol/rank_api.py` (labels only), `deploy/server/Dockerfile`, `scripts/go_online.py`
+  (laptop + free Cloudflare tunnel, writes server.json for the app)
+- `mobile/`: Capacitor 9.2.1 Android project (targetSdk 37, minSdk 26), app icon and splash,
+  Play Store icon in store/; ADR 0003; 79 tests passing
+
+### Tafheem ul Quran (Maududi) for Al-Fatihah
+- `pol/tafheem.py` + `scripts/import_tafheem.py`: footnotes 1-10 and the surah introduction cut
+  from the scanned book (vol. 1, pp. 42-45) as images; positions in `data/tafheem/segments.csv`,
+  snapped to the gaps between lines and checked by eye; the PDF's SHA-256 is checked first
+- New tafsir tab "Tafheem ul Quran" (after the short tafsirs; opens first for Urdu questions),
+  with "Maududi's introduction to the surah"; images served at /tafheem/
+- Scans and cut-outs are kept out of git; pymupdf added; 75 tests passing
+
+### Brick T + H: tafsir and hadith
+- `pol/tafsir.py` + `scripts/import_tafsir.py`: 8 tafsir editions for the 22 ayat from the Tafsir API
+  (pinned release v1.2.3), stored exactly with SHA-256 per file; one passage that explains several
+  ayat is stored once with the ayat it covers
+- `pol/hadith.py` + `scripts/import_hadith.py`: 19 hadith (Bukhari, Muslim, Tirmidhi, Abu Dawud) in
+  Arabic, English and Urdu with grades; 31 links in `data/hadith/links.csv`, each proved by a check
+  (quotes the ayah / names the surah / cited by a tafsir); the import stops if a check fails
+- API `GET /ayah/{id}/details`; answer card and reading list show tafsir tabs and hadith cards
+  ("why it's here", grades, EN/اردو/عربی); language follows the question
+- Fonts served from app/fonts (OFL), so the page works offline in the demo
+- Check: 176 tafsir passages and 57 hadith texts identical to the source files; 69 tests passing
+- ADR 0002, docs/sources.md (licences to check before a public launch)
+
+### Pack 1: Al-Fatihah + the three Quls (Al-Ikhlas, Al-Falaq, An-Nas)
+- `PACK` in questions.py: 4 surahs, 22 ayat, 23 labels; everything else follows from it
+- 564 synthetic training questions for 112-114 (36 per ayah: 12 Urdu, 9 Roman Urdu, 12 English,
+  3 Arabic; 24 "Not in library"), checked for script, harakat and duplicates
+- data/raw/translations.json replaces al-fatihah-translations.json: names + Saheeh International
+  + Maududi for all 4 surahs
+- Bismillah handling: taken off the front of ayah 1 (surahs other than 1 and 9), shown above the surah
+- API: /surahs and /surah/{n} (404 for surahs not in the app); answers name their surah
+- Web page: all 4 surahs with quick links; answer badge "Al-Falaq · Ayah 5 · Q113:5"; new sample questions
+- Confusion table shows only labels that occur; 51 tests passing
+- DEV (176 held-out synthetic), Model A: 56.2% (top-2 72.7%) on 23 answers; right surah 74.4%
+- Set-100 (Al-Fatihah only), Model A: 91.8% (was 94.9% with 8 answers)
+
 ### Brick API: the app
 - FastAPI server (`pol/api.py`): /ask, /surah/1, /health; model warm-up at start; questions not stored
 - Shared answering logic (`pol/answering.py`) used by the API and scripts/ask.py

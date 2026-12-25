@@ -6,15 +6,17 @@ from collections import defaultdict
 
 from sklearn.metrics import confusion_matrix, f1_score
 
-from pol.questions import LABELS
+from pol.questions import LABELS, NOT_IN_LIBRARY
 
 
-def evaluate(golds: list[str], ranks: list[list[tuple[str, float]]], languages: list[str]) -> dict:
+def evaluate(golds: list[str], ranks: list[list[tuple[str, float]]], languages: list[str],
+             min_confidence: float | None = None) -> dict:
     """Compare each model ranking with the correct answer.
 
     accuracy   the first guess is right
     top2       the right answer is in the first two guesses
     macro_f1   F1 averaged over labels, so a rare ayah counts as much as a common one
+    in_app     what the app really shows: below min_confidence the answer is "Not in library"
     """
     top1 = [r[0][0] for r in ranks]
     top2 = [[label for label, _ in r[:2]] for r in ranks]
@@ -26,14 +28,18 @@ def evaluate(golds: list[str], ranks: list[list[tuple[str, float]]], languages: 
         per_lang[lang][0] += int(gold == guess)
         per_lang[lang][1] += 1
 
+    shown = [lab if min_confidence is None or sc >= min_confidence else NOT_IN_LIBRARY
+             for lab, sc in (r[0] for r in ranks)]
     return {
         "n": n,
         "accuracy": sum(g == t for g, t in zip(golds, top1, strict=True)) / n,
+        "in_app": sum(g == s for g, s in zip(golds, shown, strict=True)) / n,
+        "min_confidence": min_confidence,
         "top2": sum(g in t for g, t in zip(golds, top2, strict=True)) / n,
         "macro_f1": float(f1_score(golds, top1, labels=present, average="macro", zero_division=0)),
         "per_language": {k: {"n": v[1], "accuracy": v[0] / v[1]} for k, v in per_lang.items()},
-        "confusion": confusion_matrix(golds, top1, labels=LABELS).tolist(),
-        "labels": LABELS,
+        "confusion": confusion_matrix(golds, top1, labels=present).tolist(),
+        "labels": present,
     }
 
 
@@ -56,7 +62,8 @@ def plot_confusion(result: dict, path: str, title: str) -> None:
     import matplotlib.pyplot as plt
 
     labels = [lab.replace("Not in library", "None") for lab in result["labels"]]
-    fig, ax = plt.subplots(figsize=(7, 6))
+    size = max(7, 0.42 * len(labels) + 2)
+    fig, ax = plt.subplots(figsize=(size, size * 0.86))
     im = ax.imshow(result["confusion"], cmap="Greens")
     ax.set_xticks(range(len(labels)), labels, rotation=45, ha="right")
     ax.set_yticks(range(len(labels)), labels)

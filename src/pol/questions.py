@@ -3,13 +3,81 @@
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 NOT_IN_LIBRARY = "Not in library"
-LABELS = [f"Q1:{i}" for i in range(1, 8)] + [NOT_IN_LIBRARY]
+# The surahs the app covers so far, and how many ayat each has. The app grows surah by surah:
+# Al-Fatihah is finished first. Add a surah here (and its questions and translations) and every
+# part of the system picks it up.
+PACK = {1: 7}
+AYAH_LABELS = [f"Q{s}:{a}" for s, n in PACK.items() for a in range(1, n + 1)]
+# A question about a whole surah (its names, virtues, why it was revealed) is answered by the
+# tafsir's introduction and the hadith about that surah, not by one ayah: label "S<number>".
+SURAH_LABELS = [f"S{s}" for s in PACK]
+# "I want to study ..." is a request for a whole course, not a question: the app opens the study
+# course (every lesson, tafsir and hadith it has), on the Qur'an, one surah, tafsir or hadith.
+COURSE_LABELS = ["Course:quran"] + [f"Course:S{s}" for s in PACK] + ["Course:tafsir",
+                                                                      "Course:hadith"]
+LABELS = AYAH_LABELS + SURAH_LABELS + COURSE_LABELS + [NOT_IN_LIBRARY]
+
+# Training data: always used by scripts/train_eval.py, and by the phone's Model A.
+TRAIN_FILES = [
+    Path("data/questions/al-fatihah-synthetic.csv"),
+    Path("data/questions/tafsir-synthetic.csv"),  # questions taken from the tafsir passages
+    Path("data/questions/off-topic-synthetic.csv"),  # so "not sure" is learned, not guessed
+    Path("data/questions/study-synthetic.csv"),  # "I want to study ..." -> a study course
+]
+EXTRA_FILES = [Path("data/questions/al-fatihah-synthetic-roman-extra.csv")]
 LANGUAGES = ["Urdu", "Roman Urdu", "English", "Arabic"]
 _YES = {"yes", "true", "1", "y", "checked"}
+
+
+def surah_of(label: str) -> int | None:
+    """The surah number of an ayah label ("Q1:5" -> 1) or a surah label ("S1" -> 1)."""
+    if label.startswith("Q"):
+        return int(label[1:].split(":")[0])
+    if re.fullmatch(r"S\d+", label):
+        return int(label[1:])
+    return None
+
+
+def is_course(label: str) -> bool:
+    return label.startswith("Course:")
+
+
+# A study course opens only when the request asks to study: one of these words must be in it
+# (compared after normalising). Otherwise "What is Surah Al-Fatihah about?" is a question,
+# answered from the tafsirs, even if the model's first guess was the course. The phone uses
+# the same list (exported in model_a.json), so both decide the same way.
+STUDY_CUES = [
+    "study", "learn", "teach", "course", "lesson", "everything", "all the", "full", "complete",
+    "show me", "take me through", "step by step", "ayah by ayah", "understand", "want to read",
+    "compare", "samajhna",
+    "mutala", "seekh", "sikh", "parhni", "parhna", "samjha", "dars", "sab kuch", "saari",
+    "puri", "poori", "dikhao", "shuru",
+    "مطالعہ", "سیکھ", "سکھا", "پڑھنا", "پڑھنی", "پڑھائیں", "سمجھا", "سمجھنا", "درس", "کورس",
+    "دکھائیں", "سب کچھ", "جو کچھ", "تمام", "مکمل", "پوری تفسیر", "سمجھ",
+    "أدرس", "دراسة", "تعلم", "أتعلم", "علمني", "اشرح", "كل ما", "كامل", "قراءة", "أبدأ", "فهم",
+    "أعطني", "المقارنة",
+]
+
+
+def study_cues() -> list[str]:
+    from pol.textnorm import normalize
+    return sorted({normalize(c) for c in STUDY_CUES})
+
+
+def apply_study_rule(question: str, ranking: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """Drop the course answers from a ranking when the question has no study word."""
+    from pol.textnorm import normalize
+    if not ranking or not is_course(ranking[0][0]):
+        return ranking
+    q = normalize(question)
+    if any(c in q for c in study_cues()):
+        return ranking
+    return [(lab, s) for lab, s in ranking if not is_course(lab)]
 
 
 class QuestionError(Exception):

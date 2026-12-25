@@ -3,56 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Purpose of Life · Al-Fatihah</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Purpose of Life</title>
 <style>
+/* Fonts are served by the app itself (app/fonts, SIL Open Font License), so the demo works offline. */
+@font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran-arabic-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Noto Nastaliq Urdu";src:url(fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Nastaliq Urdu";src:url(fonts/noto-nastaliq-urdu-arabic-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1716);--ink:light-dark(#14211f,#e6eeec);--mute:light-dark(#5b6b68,#93a5a1);--line:light-dark(#e3e8e6,#1f302e);--card:light-dark(#f4f7f6,#122321);--teal:#0d4a45;--gold:#d4a24a;--gold-ink:light-dark(#8a5d0b,#e3b862);--chip:light-dark(#fbf1dc,#2a2414)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding-inline:16px}
 .ar{font-family:"Amiri Quran","Amiri","Traditional Arabic","Segoe UI",serif;direction:rtl;text-align:right}
 .ur{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Segoe UI",serif;direction:rtl;text-align:right;line-height:2.2}
-header{background:var(--teal);color:#fff;position:relative;overflow:hidden}
-header svg{position:absolute;inset:0;width:100%;height:100%;opacity:.2}
-header .wrap{position:relative;padding-block:26px 30px}
-header small{display:inline-block;background:var(--gold);color:#1d1503;font-weight:700;font-size:12px;border-radius:99px;padding:2px 9px}
-header h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:10px 0 6px;font-weight:800}
-header p{margin:0;opacity:.88}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+textarea{font:inherit;color:inherit}
+.t-ur{font-family:"Noto Nastaliq Urdu",serif;line-height:2.1}
+.t-ar{font-family:"Amiri Quran","Amiri",serif;font-size:1.15em;line-height:1.9}
+:root{--tabh:64px;--railw:0px;--barh:56px}
+/* App bar */
+.appbar{position:sticky;top:0;z-index:20;height:var(--barh);display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--teal);color:#fff}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:17px;white-space:nowrap}
+.brand svg{width:26px;height:26px;flex:none}
+.ptitle{font-weight:700;font-size:17px;padding-inline-start:10px;border-inline-start:1px solid rgba(255,255,255,.28)}
+.ptitle:empty{display:none}
+.appbar .sp{flex:1}
+.appbar .status{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;background:rgba(255,255,255,.14);white-space:nowrap;margin:0}
+.appbar .status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:#9fb3af;vertical-align:1px}
+.appbar .status.on::before{background:#5ee0a0}
+.appbar .status.off::before{background:var(--gold)}
+#newchat{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+@media (max-width:560px){
+  body:not([data-page=home]) .brand span{display:none}
+  .ptitle{border:0;padding:0}
+  .appbar .status{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+}
+/* Tab bar: bottom on phones, a rail on the left on wide screens */
+.tabbar{position:fixed;z-index:30;inset:auto 0 0 0;height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--bg);border-top:1px solid var(--line)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);position:relative}
+.tabbar .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tabbar a[aria-current=page]{color:light-dark(var(--teal),#7fd1c4)}
+.tabbar a[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+.tabbar a[aria-current=page] .ic{fill:light-dark(#e3f1ee,#143b36)}
+#view{max-width:760px;margin:0 auto;padding:18px 16px calc(var(--tabh) + 32px)}
+@media (min-width:900px){
+  :root{--railw:92px}
+  .tabbar{inset:var(--barh) auto 0 0;width:var(--railw);height:auto;flex-direction:column;justify-content:flex-start;padding:14px 0;gap:4px;border-top:0;border-inline-end:1px solid var(--line)}
+  .tabbar a{flex:none;height:66px}
+  .tabbar a[aria-current=page]::before{top:auto;left:0;width:3px;height:30px;border-radius:0 3px 3px 0}
+  #view{margin-left:max(var(--railw),calc((100vw - 760px)/2));padding-bottom:40px}
+}
+.page-h{font-size:26px;line-height:1.2;margin:6px 0 6px;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.page-h .ar{font-size:28px;font-weight:400;color:var(--gold-ink)}
+.sub{color:var(--mute);margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.back{display:inline-block;font-size:14px;font-weight:600;color:var(--gold-ink);text-decoration:none;margin-bottom:6px}
+.back::before{content:"‹ "}
+.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:99px;padding:8px 16px;border:1px solid var(--teal)}
+.btn.ghost{background:none;color:light-dark(var(--teal),#7fd1c4);border-color:light-dark(var(--teal),#2f6b64)}
+.send{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--gold);color:#1d1503;cursor:pointer}
+.send:disabled{opacity:.5;cursor:wait}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<header>
-  <svg aria-hidden="true"><defs><pattern id="st" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d4a24a" stroke-width="1.4"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>
-  <div class="wrap">
-    <small>Beta · Surah Al-Fatihah</small>
-    <h1>Purpose of Life</h1>
-    <p>Ask about Surah Al-Fatihah in Urdu, Roman Urdu, English or Arabic. The model finds the ayah; the exact text comes from the library.</p>
-  </div>
+<body data-page="home">
+<header class="appbar">
+  <a class="brand" href="#/home" aria-label="Purpose of Life, home"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#d4a24a" stroke-width="2"><rect x="8" y="8" width="16" height="16"/><rect x="8" y="8" width="16" height="16" transform="rotate(45 16 16)"/></g><circle cx="16" cy="16" r="3" fill="#d4a24a"/></svg><span>Purpose of Life</span></a>
+  <span class="ptitle" id="title"></span>
+  <span class="sp"></span>
+  <button id="newchat" type="button" hidden>New chat</button>
+  <p class="status" id="status">Loading…</p>
 </header>
 
 <style>
-main{padding-bottom:40px}
-.ask{margin-top:22px}
-.box{display:flex;gap:8px;background:var(--card);border:2px solid var(--teal);border-radius:18px;padding:6px}
-.box:focus-within{border-color:var(--gold)}
-.box input{flex:1;border:0;background:none;padding:10px;min-height:44px;font-size:16px}
-.box input:focus{outline:none}
-.box button{background:var(--teal);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 20px;font-weight:700;cursor:pointer}
-.box button:disabled{opacity:.6;cursor:wait}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{background:none;border:1px solid var(--line);border-radius:99px;min-height:38px;padding:0 12px;font-size:14px;cursor:pointer}
-.result{margin-top:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .q{font-weight:700;font-size:18px;margin:0 0 12px}
 .badge{display:inline-block;background:var(--chip);color:var(--gold-ink);font-weight:700;font-size:13px;border-radius:99px;padding:3px 10px}
 .card .ar{font-size:clamp(28px,7vw,38px);line-height:2;margin:10px 0 4px}
 .card .ur{font-size:19px;margin:4px 0}
 .card .en{margin:6px 0 0}
+.best{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.best h3{margin:0 0 4px}.bp{border-top:1px solid var(--line);padding:10px 0 4px}.bp:first-of-type{border-top:0}
+.bp-head{margin:0 0 6px;font-size:14px}.bp .why{font-size:13px;color:var(--mute);margin:6px 0 0}
+.agent{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--gold-ink)}
+.agent.tafheem{background:#e3f1ee;color:#0d4a45}.agent.hadith{background:#eee8f6;color:#4b3a78}
+mark{background:#fbe7a6;color:inherit;border-radius:3px;padding:0 1px}
+.note-piece.focus{outline:2px solid var(--gold);outline-offset:6px;border-radius:6px}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:10px 0}
+.progress .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.lesson{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg)}
+.lesson.done{border-color:var(--teal)}
+.lesson-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:12px;cursor:pointer;font-size:15px}
+.lnum{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:var(--chip);color:var(--gold-ink);font-weight:700;font-size:13px}
+.lesson.done .lnum{background:var(--teal);color:#fff}
+.ltitle{font-weight:700}.ltick{color:var(--teal);font-weight:700}
+.lesson-head .lar{flex-basis:100%;font-size:22px;line-height:1.8;color:var(--ink)}
+.lesson.open .lesson-head .lar{display:none}
+.lesson-body{padding:0 12px 12px}.lesson-body h4{margin:14px 0 6px}
+.qlist{display:flex;flex-direction:column;gap:6px}
+.qbtn{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px;width:100%}
+.qbtn.rtl{text-align:right;direction:rtl;font-family:"Noto Nastaliq Urdu","Amiri",serif;line-height:2}
+.qbtn.on{border-color:var(--gold)}
+.mark-done{margin-top:12px;border:1px solid var(--teal);background:none;color:var(--teal);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer}
+.lesson.done .mark-done{background:var(--teal);color:#fff}
+.tafsir-list{display:flex;flex-wrap:wrap;gap:6px}.tchip{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.course-hadith{margin-top:18px}
+.surah-ans{margin:8px 0 2px}.surah-ans .ar{color:var(--gold-ink);margin:6px 0 0}.surah-ans .en{font-weight:600}.surah-ans .more{margin-top:6px}
 .conf{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute)}
 .conf .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .conf .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
@@ -60,122 +124,149 @@ main{padding-bottom:40px}
 .also button{border:0;background:var(--chip);color:var(--gold-ink);font-weight:700;border-radius:8px;padding:2px 8px;cursor:pointer}
 .src,.note{font-size:13px;color:var(--mute);margin:12px 0 0}
 .none{border-inline-start:4px solid var(--gold)}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;margin:10px 0 0;background:var(--chip);color:var(--gold-ink)}
+.chip.on{background:light-dark(#e6f4ea,#143322);color:light-dark(#1e6b37,#8fd6a6)}
+.det{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.det h3{font-size:17px;margin:14px 0 8px;display:flex;gap:8px;align-items:baseline}
+.det h3:first-child{margin-top:0}
+.det h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tx{white-space:pre-line;margin-top:10px;position:relative;overflow-wrap:anywhere}
+.tx.clip{max-height:230px;overflow:hidden}
+.tx.clip::after{content:"";position:absolute;inset:auto 0 0 0;height:56px;background:linear-gradient(transparent,var(--fade,var(--card)))}
+.det .tx.ar{font-size:21px;line-height:1.9;margin:10px 0 0}
+.det .tx.ur{font-size:17px;line-height:2.2;margin:10px 0 0}
+.more{border:0;background:none;color:var(--gold-ink);font-weight:700;padding:6px 0;cursor:pointer;font-size:14px}
+.meta{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hd{--fade:var(--bg);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.hd .top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.hd .ref{font-weight:700}
+.grade{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:light-dark(#e6f4ea,#143322);color:light-dark(#1e6b37,#8fd6a6)}
+.grade.weak{background:light-dark(#fdecea,#3a1714);color:light-dark(#a3271b,#f2a097)}
+.why{font-size:13px;color:var(--mute);margin:4px 0 0}
+.lang{display:flex;gap:4px;margin-inline-start:auto}
+.lang button{border:1px solid var(--line);background:none;border-radius:8px;padding:1px 8px;font-size:12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--chip);color:var(--gold-ink);border-color:transparent;font-weight:700}
+.sublabel{font-size:12px;font-weight:700;color:var(--mute);margin:16px 0 0;text-transform:uppercase;letter-spacing:.05em}
+.scan{margin:10px 0 0}
+.note-piece{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.note-piece:first-of-type{border-top:0;margin-top:4px}
+.ur-inline{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;unicode-bidi:isolate}
+.det .note-piece .tx.ur{margin:4px 0 0}
+.scan a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.scan img{display:block;width:100%;height:auto}
+.scan figcaption{font-size:12px;color:var(--mute);margin-top:4px;text-align:right}
+.dbtn{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px}
+.ayah .det{--fade:var(--bg)}
+.ayah.hl .det{--fade:var(--chip)}
 .err{border-inline-start:4px solid #c0392b}
 </style>
-<main class="wrap">
-  <section class="ask" aria-label="Ask a question">
-    <form class="box" id="form">
-      <input id="q" type="text" autocomplete="off" maxlength="500" placeholder="e.g. Sirat-e-Mustaqeem kya hai?" aria-label="Your question">
-      <button id="go">Ask</button>
-    </form>
-    <div class="chips" id="chips">
-      <button type="button">Sirat-e-Mustaqeem kya hai?</button>
-      <button type="button">Who is the Master of the Day of Judgment?</button>
-      <button type="button" class="ur" style="line-height:1.8">رحمان اور رحیم میں کیا فرق ہے؟</button>
-      <button type="button">How do I perform wudu?</button>
-    </div>
-    <div class="result" id="result" aria-live="polite"></div>
-  </section>
-
 <style>
-.read{margin-top:34px}
-.read h2{font-size:22px;margin:0 0 4px}
-.read .sub{color:var(--mute);margin:0 0 10px;font-size:15px}
-.ayah{border-bottom:1px solid var(--line);padding:14px 0;scroll-margin-top:12px}
+.bism{font-size:28px;text-align:center;margin:8px 0;color:var(--gold-ink)}
+.ayah{border-bottom:1px solid var(--line);padding:14px 0;scroll-margin-top:calc(var(--barh) + 12px)}
 .ayah.hl{background:var(--chip);border-radius:12px;padding-inline:12px}
 .ayah .ar{font-size:clamp(26px,6vw,32px);line-height:2}
 .num{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:2px solid var(--gold);border-radius:50%;font:700 14px Figtree,sans-serif;color:var(--gold-ink);margin-inline:6px;vertical-align:middle;direction:ltr}
 .ayah .ur{font-size:17px;margin:2px 0}
 .ayah .en{margin:2px 0 0;color:var(--mute)}
-footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:30px;padding-top:14px}
 </style>
-  <section class="read" aria-label="Read Surah Al-Fatihah">
-    <h2>Surah Al-Fatihah</h2>
-    <p class="sub">7 ayat · Arabic from Tanzil · Urdu: Maududi · English: Saheeh International</p>
-    <div id="ayat"><p class="note">Loading the surah…</p></div>
-  </section>
+<style>
+/* Home */
+.hero{position:relative;overflow:hidden;background:var(--teal);color:#fff;border-radius:22px;margin:0 0 22px}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.18}
+.hero-in{position:relative;padding:28px 20px 22px;text-align:center}
+.hero-bism{font-size:clamp(32px,8.5vw,50px);line-height:2.5;color:var(--gold);text-align:center;margin:-10px 0 6px}
+.hero h1{font-size:clamp(26px,6vw,34px);margin:0 0 4px;font-weight:800;line-height:1.15}
+.hero p{margin:0 auto;max-width:44ch;opacity:.9}
+.quick{display:flex;gap:6px;max-width:480px;margin:18px auto 0;background:#fff;border-radius:99px;padding:5px 5px 5px 16px}
+.quick input{flex:1;border:0;background:none;color:#14211f;font-size:16px;min-height:44px}
+.quick input:focus{outline:none}
+.quick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.entries{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.entry{display:flex;gap:14px;align-items:flex-start;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.entry .ic{flex:none;width:40px;height:40px;padding:8px;border-radius:12px;background:var(--chip);fill:none;stroke:var(--gold-ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.e-txt{display:flex;flex-direction:column}
+.e-t{font-weight:700;font-size:17px}
+.e-d{color:var(--mute);font-size:14px}
+.entry:hover .e-t{color:light-dark(var(--teal),#7fd1c4)}
+/* Ask: a chat */
+.chat{display:flex;flex-direction:column}
+.thread{display:flex;flex-direction:column;gap:16px;padding-bottom:96px}
+.msg{scroll-margin-top:calc(var(--barh) + 12px)}
+.msg.user{align-self:flex-end;max-width:85%}
+.msg.user p{margin:0;background:var(--teal);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{align-self:stretch}
+.msg.bot .card{border-radius:6px 20px 20px 20px}
+.typing{color:var(--mute);margin:0;padding:12px 4px}
+.typing::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-inline-end:10px;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+.welcome{text-align:center;padding:24px 0 8px}
+.welcome h2{font-size:24px;margin:0 0 6px}
+.welcome>p{color:var(--mute);margin:0 auto;max-width:52ch}
+.examples{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px 0 6px}
+.examples button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 16px;font-size:15px;cursor:pointer;max-width:100%}
+.examples button:hover{border-color:var(--gold)}
+.composer{position:fixed;z-index:25;left:max(var(--railw),calc((100vw - 760px)/2));width:min(760px,100vw - var(--railw));bottom:calc(var(--tabh) + env(safe-area-inset-bottom));padding:10px 16px 12px;background:linear-gradient(transparent,var(--bg) 22%)}
+.composer{display:flex;align-items:flex-end;gap:8px}
+.composer textarea{flex:1;resize:none;border:1.5px solid var(--line);background:var(--card);border-radius:24px;padding:11px 16px;font-size:16px;line-height:1.4;max-height:160px;min-height:46px}
+.composer textarea:focus{outline:none;border-color:var(--teal)}
+@media (min-width:900px){.composer{bottom:0;padding-bottom:18px}}
+/* The short answer (Claude), with numbers that open the passages */
+.short{margin:14px 0 6px;padding:14px 16px;border-radius:16px;background:light-dark(#eef6f4,#10302c);border:1px solid light-dark(#cfe4df,#1f4a44)}
+.short h3{margin:0 0 6px;font-size:15px;color:light-dark(var(--teal),#7fd1c4)}
+.short-text{margin:0;font-size:17px;line-height:1.65}
+.short-text.t-ur{font-size:19px;line-height:2.3}
+.short .src{margin-top:8px}
+.cite{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;border:1.5px solid var(--gold);background:var(--bg);color:var(--gold-ink);font:700 12px/1 Figtree,sans-serif;vertical-align:2px;cursor:pointer}
+.cite:hover{background:var(--gold);color:#1d1503}
+.bp-head .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1d1503;font-weight:700;font-size:12px;margin-inline-end:6px}
+.bp{scroll-margin-top:calc(var(--barh) + 16px);border-radius:12px}
+.bp.flash{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:light-dark(#fbefd6,#3a2f12)}to{background:transparent}}
+mark.used{background:light-dark(#fbe7b8,#5a4514);color:inherit;border-radius:4px;padding:0 2px}
+@media (prefers-reduced-motion:reduce){.bp.flash{animation:none;outline:2px solid var(--gold)}}
+/* Read */
+.surah-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.surah-row{display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:"n name ar" "n meta ar";align-items:center;column-gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.snum{grid-area:n;display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--gold);border-radius:50%;font-weight:700;color:var(--gold-ink)}
+.sname{grid-area:name;font-weight:700;font-size:17px}
+.smeta{grid-area:meta;color:var(--mute);font-size:14px}
+.sar{grid-area:ar;font-size:26px;color:var(--gold-ink)}
+.reader-head h2{font-size:24px;margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.reader-head h2 .ar{font-size:28px;color:var(--gold-ink)}
+.reader-head .sub{color:var(--mute);margin:0 0 10px}
+.reader-head .btn{margin:0 0 8px}
+/* Study */
+.segmented{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 16px;width:fit-content;max-width:100%}
+.segmented a{text-decoration:none;font-weight:600;font-size:14px;padding:6px 16px;border-radius:99px;color:var(--mute)}
+.segmented a[aria-current=page]{background:var(--teal);color:#fff}
+.course-tile{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--card)}
+.tile-ar{font-size:30px;color:var(--gold-ink);line-height:1.6}
+.course-tile h3{font-size:20px;margin:0}
+.course-tile .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+/* Library */
+.lib{border-top:1px solid var(--line);padding:16px 0 8px}
+.lib h3{font-size:18px;margin:0 0 8px}
+.lib-list{list-style:none;margin:0;padding:0}
+.lib-list li{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lib-list li:last-child{border-bottom:0}
+.lib-list span{color:var(--mute)}
+.how{margin:0;padding-inline-start:20px}.how li{margin:4px 0}
+</style>
+<main id="view" aria-live="polite"><p class="note">Loading the app data…</p></main>
 
-  <footer>
-    <p id="model">Model: …</p>
-    <p>Not a fatwa service. The app shows what the Qur'an text says; for your own situation, ask a qualified scholar. Questions are not stored.</p>
-  </footer>
-</main>
+<nav class="tabbar" aria-label="Pages">
+  <a href="#/home" data-page="home">Home</a>
+  <a href="#/ask" data-page="ask">Ask</a>
+  <a href="#/study" data-page="study">Study</a>
+  <a href="#/read" data-page="read">Read</a>
+  <a href="#/library" data-page="library">Library</a>
+</nav>
 
-<script>
-{
-const $ = id => document.getElementById(id);
-const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-const ayahNo = id => Number(id.split(":")[1]);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-
-function ayahBlock(a, big) {
-  const frag = document.createDocumentFragment();
-  const ar = el("div", "ar", a.arabic);
-  const num = el("span", "num", AR(ayahNo(a.id)));
-  ar.appendChild(num);
-  frag.append(ar, el("p", "ur", a.urdu), el("p", "en", (big ? "" : ayahNo(a.id) + ". ") + a.english));
-  return frag;
-}
-
-function highlight(id) {
-  document.querySelectorAll(".ayah.hl").forEach(x => x.classList.remove("hl"));
-  const row = document.getElementById("a-" + id.replace(":", "-"));
-  if (row) row.classList.add("hl");
-}
-
-function show(data) {
-  const box = $("result"); box.replaceChildren();
-  const card = el("div", "card");
-  card.appendChild(el("p", "q", data.question));
-  if (!data.ayah) {
-    card.classList.add("none");
-    card.appendChild(el("p", null, "Not in our library yet. Surah Al-Fatihah does not answer this question."));
-    card.appendChild(el("p", "note", "More surahs, hadith and tafsir are coming. For questions about your own situation, ask a qualified scholar."));
-  } else {
-    card.appendChild(el("span", "badge", `Ayah ${ayahNo(data.ayah.id)} · ${data.ayah.id}`));
-    card.appendChild(ayahBlock(data.ayah, true));
-    const conf = el("div", "conf");
-    const bar = el("span", "bar"); const fill = el("i"); fill.style.width = Math.round(data.confidence * 100) + "%";
-    bar.appendChild(fill);
-    conf.append(el("span", null, "Model confidence"), bar, el("strong", null, Math.round(data.confidence * 100) + "%"));
-    card.appendChild(conf);
-    const second = data.top[1];
-    if (second && second.label.startsWith("Q") && second.score >= 0.15) {
-      const also = el("p", "also", "Also see: ");
-      const b = el("button", null, `Ayah ${ayahNo(second.label)} (${Math.round(second.score * 100)}%)`);
-      b.type = "button";
-      b.onclick = () => { highlight(second.label); document.getElementById("a-" + second.label.replace(":", "-"))?.scrollIntoView({behavior: "smooth", block: "center"}); };
-      also.appendChild(b); card.appendChild(also);
-    }
-    card.appendChild(el("p", "src", "The model chose the ayah. The text is pasted from the library: Arabic from Tanzil, Urdu by Maududi, English by Saheeh International."));
-    highlight(data.ayah.id);
-  }
-  box.appendChild(card);
-}
-
-async function ask(q) {
-  q = q.trim(); if (!q) return;
-  $("q").value = q; $("go").disabled = true;
-  $("result").replaceChildren(el("p", "note", "Finding the ayah…"));
-  try {
-    const r = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q})});
-    if (!r.ok) throw new Error("server said " + r.status);
-    show(await r.json());
-  } catch (e) {
-    const c = el("div", "card err"); c.appendChild(el("p", null, "Could not reach the model. Is the server running? (python scripts/serve.py)"));
-    $("result").replaceChildren(c);
-  } finally { $("go").disabled = false; }
-}
-
-$("form").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
-$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
-
-fetch("/surah/1").then(r => r.json()).then(d => {
-  const list = $("ayat"); list.replaceChildren();
-  for (const a of d.ayat) { const row = el("div", "ayah"); row.id = "a-" + a.id.replace(":", "-"); row.appendChild(ayahBlock(a, false)); list.appendChild(row); }
-}).catch(() => $("ayat").replaceChildren(el("p", "note", "Could not load the surah from the server.")));
-fetch("/health").then(r => r.json()).then(d => { $("model").textContent = "Model: " + d.model; }).catch(() => {});
-}
-</script>
+<script src="js/pol-core.js"></script>
+<script src="js/pol-agents.js"></script>
+<script src="js/pol-app.js"></script>
 </body>
 </html>

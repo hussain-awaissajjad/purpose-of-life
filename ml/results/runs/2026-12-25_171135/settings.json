@@ -1,0 +1,11 @@
+{
+ "models": "0,A,C,D",
+ "extra": [
+  "data/questions/al-fatihah-synthetic-roman-extra.csv"
+ ],
+ "skip": [],
+ "checked_only": false,
+ "test_file": "data/questions/tafsir-test.csv",
+ "train_size": 1424,
+ "test": "149 questions: Tafsir test"
+}

@@ -63,7 +63,52 @@ def sentence_transformer_encoder(model_name: str) -> Encoder:
             texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False
         )
 
-    return encode
+    return _remembering(encode)
+
+
+def _remembering(encode: Encoder) -> Encoder:
+    """Encode each distinct text once per run (cross-validation asks for the same texts again)."""
+    memo: dict[str, np.ndarray] = {}
+
+    def wrapped(texts: list[str]) -> np.ndarray:
+        todo = list(dict.fromkeys(t for t in texts if t not in memo))
+        if todo:
+            memo.update(zip(todo, encode(todo), strict=True))
+        return np.stack([memo[t] for t in texts])
+
+    return wrapped
+
+
+def choose_min_confidence(make_model: Callable[[], object], texts: list[str],
+                          labels: list[str], folds: int = 5, seed: int = 0) -> float:
+    """Pick the confidence below which the app says "Not in library", from TRAINING data only.
+
+    Cross-validation: train on 4/5 of the questions, answer the other 1/5, and see which
+    threshold would have given the most right answers (a wrong ayah and a wrongly refused
+    question both count as wrong). With 27 labels the probabilities are spread out, so a fixed
+    0.40 refused many questions the model had right. The test set is never used here.
+    """
+    import warnings
+
+    from sklearn.model_selection import StratifiedKFold
+
+    x = np.array(texts, dtype=object)
+    y = np.array(labels)
+    if np.unique(y, return_counts=True)[1].max() < folds:
+        return 0.40  # far too few questions to cross-validate: keep the old fixed line
+    grid = np.round(np.arange(0.0, 0.61, 0.02), 2)
+    right = np.zeros(len(grid))
+    with warnings.catch_warnings():  # a label with fewer questions than folds is fine here
+        warnings.simplefilter("ignore", UserWarning)
+        splits = list(StratifiedKFold(folds, shuffle=True, random_state=seed).split(x, y))
+    for a, b in splits:
+        model = make_model()
+        model.fit(list(x[a]), list(y[a]))
+        for ranking, gold in zip(model.rank(list(x[b])), y[b], strict=True):
+            label, score = ranking[0]
+            right += [(label if score >= t else NOT_IN_LIBRARY) == gold for t in grid]
+    best = right.max()
+    return float(max(t for t, r in zip(grid, right, strict=True) if r == best))  # cautious tie
 
 
 class TfidfModel:

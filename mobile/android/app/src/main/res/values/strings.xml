@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Purpose of Life</string>
+    <string name="title_activity_main">Purpose of Life</string>
+    <string name="package_name">com.purposeoflife.app</string>
+    <string name="custom_url_scheme">com.purposeoflife.app</string>
+</resources>

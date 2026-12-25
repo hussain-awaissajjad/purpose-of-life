@@ -1,0 +1,8 @@
+{
+	"appId": "com.purposeoflife.app",
+	"appName": "Purpose of Life",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	}
+}
