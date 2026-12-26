@@ -24,10 +24,12 @@ from pathlib import Path
 
 import numpy as np
 
+from pol import related as related_lib
 from pol.agents import Vectorizer, build_agents
 from pol.answering import load_surah_info, load_texts, min_confidence
 from pol.api import _surah_json, ayah_details, surah_details
 from pol.models import TfidfModel, choose_min_confidence
+from pol.namaz import build_namaz
 from pol.questions import (
     EXTRA_FILES,
     NOT_IN_LIBRARY,
@@ -88,7 +90,8 @@ def _write(path: Path, data) -> None:
 
 def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=None,
                  surahs=None, tafsir=None, hadith=None, tafheem=None,
-                 tafheem_dir: Path | None = None, n_questions: int | None = None) -> dict:
+                 tafheem_dir: Path | None = None, n_questions: int | None = None,
+                 related: dict | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     texts = texts if texts is not None else load_texts()
     surahs = surahs if surahs is not None else load_surah_info()
@@ -137,6 +140,13 @@ def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=N
             per_ayah[a["id"]] = compact(ayah_details(a["id"], info, tafsir, hadith, tafheem))
         per_surah[f"S{s['number']}"] = compact(
             surah_details(s["number"], info, tafsir, hadith, tafheem))
+    # The hadith each tafsir passage quotes (found in the passage's Arabic, with proof).
+    tanzil = related_lib.load_tanzil()
+    raw_ayat = (related_lib.load_texts()["ayat"] if related_lib.TEXTS_JSON.exists() else {})
+    quoted = related_lib.hadith_quotes(passage_meta, hadith_by_id, related_lib.quran_letters(
+        tanzil, {k: v["ar"] for k, v in raw_ayat.items()}, related_lib.quran_json_texts()))
+    for hid, quotes in quoted.items():
+        hadith_by_id[hid]["quoted_by"] = quotes
     _write(out / "details.json", {"passages": passages, "hadith": hadith_by_id,
                                   "ayat": per_ayah, "surahs": per_surah,
                                   "available": available})
@@ -163,7 +173,18 @@ def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=N
                                "name": f"Tafheem ul Quran · {label}",
                                "scholar": tafheem.manifest["source"]["author"]}
     agents = build_agents(passage_meta, notes, Vectorizer(spec))
+    # Related ayat: other ayat of the Quran a tafsir uses to explain this surah (with proof).
+    related_problems: list[str] = []
+    if related is None and related_lib.LINKS_CSV.exists() and related_lib.TEXTS_JSON.exists():
+        related, related_problems = related_lib.build_related(
+            related_lib.load_links(), passage_meta, related_lib.load_texts(),
+            tanzil)
+    # The namaz agent's library: sections, hadith and related ayat about Al-Fatihah in namaz.
+    agents["namaz"] = build_namaz(agents, {k: p["text"] for k, p in passage_meta.items()},
+                                  hadith_by_id, related)
     _write(out / "agents.json", agents)
+    if related is not None:
+        _write(out / "related.json", related)
     # The study courses ("I want to study Surah Al-Fatihah"): lessons that point at the above.
     _write(out / "study.json", build_study(pack, per_ayah, per_surah, notes, agents))
 
@@ -173,6 +194,10 @@ def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=N
             files[f.relative_to(out).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
     build = {"built": datetime.now(UTC).isoformat(timespec="seconds"), "files": files,
              "ayat": sum(len(s["ayat"]) for s in pack["surahs"]), "passages": len(passages),
-             "hadith": len(hadith_by_id)}
+             "hadith": len(hadith_by_id),
+             "related": len(related["links"]) if related else 0,
+             "related_problems": related_problems,
+             "hadith_quoted": sum(len(v) for v in quoted.values()),
+             "namaz": {k: len(agents["namaz"][k]) for k in ("study", "hadith", "related")}}
     _write(out / "build.json", build)
     return build

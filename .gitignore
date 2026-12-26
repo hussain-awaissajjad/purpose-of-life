@@ -23,3 +23,5 @@ mobile/android/.gradle/
 ml/runs/
 ml/models/
 mlruns/
+data/quran/related-candidates.csv
+data/raw/quran-json/

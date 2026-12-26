@@ -37,12 +37,16 @@ import numpy as np
 from pydantic import BaseModel
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from pol.namaz import is_namaz_question
 from pol.questions import apply_study_rule
+from pol.related import RelatedAyah
 from pol.textnorm import normalize
 
 TARGET, MAXIMUM = 700, 1400  # section size in characters: a few paragraphs, one idea
 SENTENCE_END = re.compile(r"[.۔؟?!](?=\s)")
-TAFSIR_QUESTIONS = Path("data/questions/tafsir-synthetic.csv")
+# The tafsir questions that say which passage answers them (Source column): the agents' bank.
+TAFSIR_QUESTIONS = (Path("data/questions/tafsir-synthetic.csv"),
+                    Path("data/questions/bayan-synthetic.csv"))
 LANG_CODE = {"English": "en", "Urdu": "ur", "Roman Urdu": "ru", "Arabic": "ar"}
 # How a section's score is made (see rank()): direct match, match through the training
 # questions, and a small push for the ayah the router chose. Not tuned on any test set.
@@ -138,7 +142,7 @@ def cosine(a: dict[int, float], b: dict[int, float]) -> float:
 
 # ------------------------------------------------------------------ typed results
 class Excerpt(BaseModel):
-    agent: Literal["tafheem", "tafsir", "hadith"]
+    agent: Literal["tafheem", "tafsir", "hadith", "namaz"]
     source: str  # a passage key ("en-tafsir-maarif-ul-quran|Q1:7"), "tafheem|fn9" or a hadith id
     name: str  # what the app shows: "Maarif-ul-Quran", "Tafheem ul Quran · Note 9"
     scholar: str
@@ -153,7 +157,7 @@ class Excerpt(BaseModel):
 
 
 class AgentResult(BaseModel):
-    agent: Literal["tafheem", "tafsir", "hadith"]
+    agent: Literal["tafheem", "tafsir", "hadith", "namaz"]
     items: list[Excerpt]
     note: str = ""
 
@@ -171,6 +175,16 @@ class AgentAnswer(BaseModel):
     router: RouterDecision
     results: list[AgentResult]
     problems: list[str]  # what the checker removed, if anything
+    related: list[RelatedAyah] = []  # other ayat of the Quran that explain this, best first
+    namaz: bool = False  # a question about namaz: the namaz agent answered too
+
+
+MAX_RELATED = 3  # related ayat shown with an answer; the details show all of them
+W_PROOF = 0.015  # a related ayah more tafsirs quote comes a little first (up to 5)
+MAX_PROOFS = 5
+MAX_NAMAZ = 3  # sections the namaz agent brings, from three different tafsirs
+W_NAMAZ = 0.01  # a section with more namaz words comes a little first (up to 6 words)
+W_NAMAZ_HADITH = 0.05  # for a question about namaz: hadith and related ayat about namaz first
 
 
 # ------------------------------------------------------------------ the library
@@ -186,8 +200,11 @@ class Section:
 class AgentLibrary:
     """Everything the agents search, read from the app's data bundle (the phone uses the same)."""
 
-    def __init__(self, bundle: dict, agents: dict, model_spec: dict) -> None:
+    def __init__(self, bundle: dict, agents: dict, model_spec: dict,
+                 related: dict | None = None) -> None:
         self.vec = Vectorizer(model_spec)
+        self.related = related or {"links": [], "ayat": {}}
+        self._related_vecs: list[dict[int, float]] | None = None
         self.not_in_library = model_spec["not_in_library"]
         self.texts: dict[str, str] = dict(bundle["passages"])
         self.meta: dict[str, dict] = {}
@@ -208,11 +225,15 @@ class AgentLibrary:
         self.topics = agents["topics"]
         self.hadith = bundle["hadith"]
         self.links = {**bundle["ayat"], **bundle.get("surahs", {})}
+        nz = agents.get("namaz") or {}
+        self.namaz_sections = {(k, i): s for k, i, s in nz.get("sections", [])}
+        self.namaz_hadith = {h for h, _ in nz.get("hadith", [])}
 
     @classmethod
     def load(cls, folder: Path = Path("app/data")) -> AgentLibrary:
         read = lambda n: json.loads((folder / n).read_text(encoding="utf-8"))  # noqa: E731
-        return cls(read("details.json"), read("agents.json"), read("model_a.json"))
+        related = read("related.json") if (folder / "related.json").exists() else None
+        return cls(read("details.json"), read("agents.json"), read("model_a.json"), related)
 
     # -------------------------------------------------------------- router
     def route(self, top: list[tuple[str, float]], min_confidence: float) -> RouterDecision:
@@ -294,18 +315,24 @@ class AgentLibrary:
         return AgentResult(agent="tafsir", items=items,
                            note="" if items else "No tafsir section clearly answers this.")
 
-    def hadith_agent(self, question: str, search: list[str], n: int = 2) -> AgentResult:
+    def hadith_agent(self, question: str, search: list[str], n: int = 2,
+                     namaz: bool = False) -> AgentResult:
         q = self.vec(question)
         found = {}
         for lab in search:
             for link in self.links.get(lab, {}).get("hadith", []):
                 h = self.hadith[link["id"]]
                 s = max((cosine(q, self.vec(t)) for t in h["texts"].values() if t), default=0.0)
+                if namaz and link["id"] in self.namaz_hadith:
+                    s += W_NAMAZ_HADITH
                 if "ar" not in h["texts"]:
                     continue
                 if s > found.get(link["id"], (-1.0,))[0]:
                     found[link["id"]] = (s, h, link)
-        ranked = sorted((f for f in found.values() if f[0] >= MIN_HADITH),
+        # For a question about namaz, the hadith about namaz stay even when the words differ
+        # (an Urdu or Arabic question and an English hadith): they are what was asked about.
+        ranked = sorted((f for i, f in found.items()
+                         if f[0] >= MIN_HADITH or (namaz and i in self.namaz_hadith)),
                         key=lambda x: (x[2]["level"] != "ayah", -x[0]))[:n]
         items = [Excerpt(agent="hadith", source=h["id"],
                          name=f"{h['collection_name']} {h['display_number']}", scholar="",
@@ -314,6 +341,55 @@ class AgentLibrary:
                          matched=link["why"]) for s, h, link in ranked]
         return AgentResult(agent="hadith", items=items,
                            note="" if items else "No hadith is linked to this yet.")
+
+    # -------------------------------------------------------------- namaz agent
+    def namaz_agent(self, scores, skip: set[tuple[str, int]], n: int = MAX_NAMAZ) -> AgentResult:
+        """For a question about namaz: the tafsir sections about Al-Fatihah in namaz (marked by
+        the build from the words in them) that answer it best, one per tafsir, leaving out what
+        the tafsir agent already brought."""
+        ranked = sorted(((v[0] + W_NAMAZ * min(self.namaz_sections[k], 6), k, v[1])
+                         for k, v in scores.items() if k in self.namaz_sections and k not in skip),
+                        reverse=True)
+        items, seen = [], set()
+        for s, k, m in ranked:
+            slug = k[0].split("|")[0]
+            if len(items) == n:
+                break
+            if slug in seen:
+                continue
+            seen.add(slug)
+            items.append(self._excerpt("namaz", k[0], k[1], s, m))
+        return AgentResult(agent="namaz", items=items,
+                           note="" if items else "No tafsir section about namaz is in this build.")
+
+    # -------------------------------------------------------------- related-ayat agent
+    def related_text(self, link: dict) -> str:
+        """What a related ayah is compared with: why it is related, and its translations. (The
+        tafsirs' words around each quote were tried too, and made the choice worse.)"""
+        parts = [link["note"]]
+        for a in range(link["first"], link["last"] + 1):
+            t = self.related["ayat"][f"{link['surah']}:{a}"]
+            parts += [t["en"], t["ur"]]
+        return " ".join(parts)
+
+    def related_agent(self, question: str, label: str, n: int = MAX_RELATED,
+                      namaz: bool = False) -> list[RelatedAyah]:
+        """The ayat elsewhere in the Quran, linked (with proof) to this ayah or surah, closest to
+        the question first. For a question about namaz, the surah's related ayat about namaz
+        come in too, a little first. Their texts are pasted from the library."""
+        links = self.related["links"]
+        if self._related_vecs is None:
+            self._related_vecs = [self.vec(self.related_text(x)) for x in links]
+        q = self.vec(question)
+        surah = surah_of(label)
+        found = []
+        for i, (x, v) in enumerate(zip(links, self._related_vecs, strict=True)):
+            about = namaz and "namaz" in x.get("topics", []) and surah_of(x["target"]) == surah
+            if x["target"] == label or about:
+                s = cosine(q, v) + W_PROOF * (min(len(x["proofs"]), MAX_PROOFS) - 1)
+                found.append((round(s + (W_NAMAZ_HADITH if about else 0.0), 4), i))
+        found.sort(key=lambda t: (-t[0], t[1]))
+        return [RelatedAyah(**links[i], score=s) for s, i in found[:n]]
 
     # -------------------------------------------------------------- checker
     def check(self, results: list[AgentResult]) -> tuple[list[AgentResult], list[str]]:
@@ -335,17 +411,33 @@ class AgentLibrary:
                lang: str = "en") -> AgentAnswer:
         router = self.route(apply_study_rule(question, list(top)), min_confidence)
         results: list[AgentResult] = []
-        if router.kind in ("ayah", "surah"):
+        asked = router.kind in ("ayah", "surah")
+        namaz = asked and bool(self.namaz_sections) and is_namaz_question(question)
+        if asked:
             scores = self._scores(question, router.search, lang)
-            results = [self.tafheem_agent(scores, router.search), self.tafsir_agent(scores),
-                       self.hadith_agent(question, router.search)]
+            tafsir = self.tafsir_agent(scores)
+            results = [self.tafheem_agent(scores, router.search), tafsir]
+            if namaz:  # the namaz agent: sections about Al-Fatihah in namaz
+                skip = {(e.source, e.section) for e in tafsir.items}
+                results.append(self.namaz_agent(scores, skip))
+            search = router.search
+            if namaz and f"S{surah_of(router.label)}" not in search:
+                search = search + [f"S{surah_of(router.label)}"]  # namaz hadith are the surah's
+            results.append(self.hadith_agent(question, search, namaz=namaz))
         results, problems = self.check(results)
-        return AgentAnswer(question=question, router=router, results=results, problems=problems)
+        related = self.related_agent(question, router.label, namaz=namaz) if asked else []
+        return AgentAnswer(question=question, router=router, results=results, problems=problems,
+                           related=related, namaz=namaz)
+
+
+def surah_of(label: str) -> int:
+    """"S1" and "Q1:7" -> 1."""
+    return int(label.lstrip("SQ").split(":")[0])
 
 
 # ------------------------------------------------------------------ building agents.json
 def build_agents(passages: dict[str, dict], tafheem_notes: dict[str, dict], vec: Vectorizer,
-                 questions_csv: Path = TAFSIR_QUESTIONS) -> dict:
+                 questions_csv: Path | tuple[Path, ...] = TAFSIR_QUESTIONS) -> dict:
     """passages: key -> {text, name, scholar, language, covers}; tafheem_notes: part -> {...}.
 
     Cuts every passage into sections and anchors each tafsir training question to the
@@ -376,13 +468,16 @@ def build_agents(passages: dict[str, dict], tafheem_notes: dict[str, dict], vec:
     # Group the tafsir questions by their source passage and note: one topic each.
     groups: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
     label_of: dict[tuple[str, str], str] = {}
-    with open(questions_csv, encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
-            src, q = (row.get("Source") or "").strip(), row["Question"].strip()
-            if src and q:
-                key = (src, (row.get("Notes") or "").strip())
-                groups[key].append((q, LANG_CODE.get(row.get("Language", ""), "en")))
-                label_of.setdefault(key, row["Answer"].strip())
+    for path in [questions_csv] if isinstance(questions_csv, Path) else questions_csv:
+        if not Path(path).exists():
+            continue
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                src, q = (row.get("Source") or "").strip(), row["Question"].strip()
+                if src and q:
+                    key = (src, (row.get("Notes") or "").strip())
+                    groups[key].append((q, LANG_CODE.get(row.get("Language", ""), "en")))
+                    label_of.setdefault(key, row["Answer"].strip())
     topics, bank, unknown = [], [], []
     for (src, note), pairs in groups.items():
         qs = [q for q, _ in pairs]

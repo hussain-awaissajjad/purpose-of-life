@@ -14,12 +14,30 @@ Arabic needs data/library/quran.json from Brick 1 (python scripts/import_tanzil.
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 from pol.agents import AgentLibrary, question_language
 from pol.answering import answer_question, load_texts, min_confidence
 from pol.models import load_model
-from pol.writer import refs_from_answer, write_summary, writer_status
+from pol.writer import explain_error, refs_from_answer, write_summary, writer_status
+
+
+def print_summary(q, refs, agents, provider) -> None:
+    started = time.time()
+    try:
+        s = write_summary(q, refs, agents)
+    except Exception as e:  # no traceback: say what went wrong
+        print(f"\nShort answer: {provider} did not answer: {explain_error(e)}")
+        return
+    print(f"\nShort answer ({s.model}, {time.time() - started:.0f} s):")
+    for x in s.sentences:
+        print("  " + x.text + " " + "".join(f"[{n}]" for n in x.cites))
+    if s.note:
+        print("  " + s.note)
+    if s.removed:
+        print("  Removed by the checker: " + "; ".join(s.removed))
+    print("  [n] = the n-th best passage above")
 
 
 def main() -> None:
@@ -68,17 +86,14 @@ def main() -> None:
                         print(f"     (answers questions like: {e.matched})")
                 if not r.items:
                     print(f"  [{r.agent}] {r.note}")
+            if a.related:
+                print("\nRelated ayat in the Quran (the related-ayat agent):")
+                for x in a.related:
+                    cited = ", ".join(f"{p.name} ({p.language})" for p in x.proofs)
+                    print(f"  {x.ref}: {x.note} (quoted by {cited}; score {x.score:.2f})")
             refs = refs_from_answer(a)
             if summary and refs:
-                s = write_summary(q, refs, agents)
-                print(f"\nShort answer ({s.model}):")
-                for x in s.sentences:
-                    print("  " + x.text + " " + "".join(f"[{n}]" for n in x.cites))
-                if s.note:
-                    print("  " + s.note)
-                if s.removed:
-                    print("  Removed by the checker: " + "; ".join(s.removed))
-                print("  [n] = the n-th best passage above")
+                print_summary(q, refs, agents, status["provider"])
         print()
 
 

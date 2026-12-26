@@ -3,7 +3,7 @@
 A Qur'an and hadith study app in Urdu, English and Arabic, and the research platform behind it.
 Every point links to its source, and Qur'an and hadith text is always pasted from the library, never written by AI.
 
-![CI](https://github.com/hussain-awaissajjad/purpose-of-life/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/YOUR-USERNAME/purpose-of-life/actions/workflows/ci.yml/badge.svg)
 
 ## Principles
 
@@ -55,10 +55,10 @@ python scripts/ask.py "Sirat-e-Mustaqeem kya hai?"
 | Model | How it works | Training |
 | --- | --- | --- |
 | 0 | Compares the question with each ayah's translation | None (only a threshold) |
-| A | Character TF-IDF + logistic regression | 1,485 questions |
-| B | Multilingual MiniLM embeddings + logistic regression | 1,485 questions |
-| C | BGE-M3 embeddings + logistic regression | 1,485 questions |
-| D | C and A together, probabilities averaged | 1,485 questions (+ extras) |
+| A | Character TF-IDF + logistic regression | 1,991 questions |
+| B | Multilingual MiniLM embeddings + logistic regression | 1,991 questions |
+| C | BGE-M3 embeddings + logistic regression | 1,991 questions |
+| D | C and A together, probabilities averaged | 1,991 questions (+ extras) |
 
 The app grows **surah by surah**: Al-Fatihah is built completely (translation, 9 tafsirs,
 hadith, questions) before the next surah is added. The model chooses between 9 answers: the 7
@@ -70,7 +70,7 @@ Training data (all Al-Fatihah): 103 study requests ("I want to study ..."), 315 
 questions on the translation, 974 questions taken
 from the tafsir passages in English, Urdu, Roman Urdu and Arabic (each names the passage that
 answers it: Tafheem, Ibn Kathir, Maarif-ul-Quran, Bayan ul Quran, Fi Zilal, Al-Muyassar,
-Al-Mukhtasar) and 93 off-topic questions (35 of them about the three Quls, which are "not in the
+Al-Mukhtasar), 506 more from Bayan ul Quran (Dr Israr Ahmad), every passage of it, topic by topic and 93 off-topic questions (35 of them about the three Quls, which are "not in the
 app yet"), all written by Claude and to be reviewed by hand, plus 60 extra Roman Urdu questions
 with mixed spellings (`--extra`, added to training only).
 
@@ -126,6 +126,64 @@ passages", each opening the full tafsir at the highlighted place. Python: `src/p
 (also `POST /answer` and `scripts/ask.py`); phone: `app/js/pol-agents.js`, same results.
 Design and what comes next (Sahaba agent): [ADR 0004](docs/adr/0004-agents.md).
 
+## Brick R: related ayat (other ayat of the Quran that explain the surah)
+
+Al-Hijr 15:87, "We have given you seven of the oft-repeated and the great Qur'an", is about
+Al-Fatihah; An-Nisa 4:69 explains "those You have blessed" in its last ayah. The app links **56
+such ayat from 41 surahs** to Al-Fatihah: 5 to the whole surah and 51 to its seven ayat.
+They show in four places:
+- **every answer:** a "Related ayat in the Quran" box with the 3 that the **related-ayat agent**
+  finds closest to the question;
+- **the ayah's tafsir and hadith** (Read page and answers): all of them for that ayah;
+- **the study course:** in each lesson, and as its own **Related ayat** view (`#/study/S1/related`);
+- **the Library page.**
+
+Each one shows its Arabic, the Urdu (Maududi) and English (Saheeh International), why it is
+related, and **"show where"**: the tafsir passage that quotes it opens with the quote marked.
+
+Look it up, never memorise: a link is kept only with proof. A tafsir in the library must quote
+the ayah while it explains Al-Fatihah; the quote must be word for word in the stored passage, and
+its Arabic must be in that ayah (letters compared without vowel marks, since printings differ)
+or the tafsir gives the ayah's number. The ayat were found by matching the tafsirs' Arabic quotes
+against the whole Qur'an, not from memory. `build_mobile.py` checks every link again and leaves
+out (with a WARNING) any it cannot prove.
+
+| File | What |
+| --- | --- |
+| `data/quran/related-ayat.csv` | One row per proof: Target (`S1` or `Q1:7`), Ayah (`4:69-70`), Relation (why), Proof (`<tafsir>@<ayah>`), Quote, Checked |
+| `data/raw/related-ayat.json` | The texts of exactly those ayat (from quran-json: Arabic, Saheeh International, Maududi) |
+| `src/pol/related.py` | The checks, the bundle (`app/data/related.json`) and the quote finder |
+| `scripts/find_related_ayat.py` | Lists every ayah the tafsirs quote that is not linked yet (`data/quran/related-candidates.csv`) |
+| `scripts/fetch_related_ayat.py` | Rewrites `related-ayat.json` after you add a row (downloads quran-json once) |
+
+To add one: copy a row from the candidates file into the links file, write its Target and
+Relation, then run `python scripts/fetch_related_ayat.py` and `python scripts/build_mobile.py`.
+The same works for every surah the app grows to.
+
+## Brick N: namaz (Al-Fatihah in the prayer)
+
+Al-Fatihah is recited in every rak'ah, and Al-A'raf 7:204 ("when the Qur'an is recited, listen
+to it and be silent") is used in the discussion of reciting it behind the imam. The app gathers
+what its library says about Al-Fatihah in namaz:
+- **the namaz agent:** for a question about namaz (English, Roman Urdu, Urdu or Arabic: namaz,
+  salah, rak'ah, imam, نماز, رکعت, مقتدی, الصلاة, المأموم ...), it adds up to 3 tafsir sections
+  about namaz (from different tafsirs), and the hadith and related ayat about namaz come first
+  (the namaz hadith are offered even when an Urdu or Arabic question shares few words with them);
+- **the study course's Namaz view** (`#/study/S1/namaz`): the ayat about namaz (7:204, 17:110,
+  10:89), the hadith about namaz (Bukhari 756, Abu Dawud 604, Muslim 395, Bukhari 782) and the 32
+  tafsir sections
+  about namaz, by tafsir;
+- a note on every one of these: scholars differ on some points (reciting behind the imam,
+  Bismillah aloud, Amin aloud); each tafsir gives its own view; not a fatwa.
+
+Nothing is chosen by AI. `src/pol/namaz.py` marks texts by the namaz words in them: a tafsir
+section needs 2 (agent) or 3 (study view); a hadith needs them in 2 of its languages (so a hadith
+that only happened during a prayer is not counted); a related ayah is about namaz when its Topic
+column in `data/quran/related-ayat.csv` says `namaz` (7:204, as Hussain said) or a tafsir quotes
+it in a section about namaz. "Prayer" alone (it is also dua), "Imam" before a scholar's name and
+the salawat are not counted. Python and the phone give the same answers (323 questions, 0
+differences).
+
 ## Brick W: the short answer (writer agent: Gemini or Claude)
 
 When the app is online, each answer starts with a **short answer** written by an AI model from the
@@ -150,7 +208,9 @@ it, and not the ones inside a VS Code window that was already open.)
 
 **Claude (paid key):** `ANTHROPIC_API_KEY=sk-ant-...` in `.env`. If both keys are set, Gemini is
 used; `POL_WRITER=claude` chooses Claude. Models: `gemini-3.8-flash` and `claude-sonnet-5-6`;
-change with `POL_WRITER_MODEL`.
+change with `POL_WRITER_MODEL`. The model is asked to think little (`POL_WRITER_EFFORT=low`), and
+when Gemini is busy or too slow (429, 5xx) the answer is asked once more from
+`gemini-3.5-flash-lite` (`POL_WRITER_FALLBACK`). Errors are explained in one plain line.
 
 The key stays on the laptop (never in the app or in git). `/health` says whether short answers
 are on and, if not, what is missing. Offline, or without a key, the app works as before with no
@@ -176,6 +236,16 @@ by Sayyid Qutb) and **hadith** (Bukhari, Muslim, Tirmidhi, Abu Dawud in Arabic, 
 with grades). The page opens in the language of the question. Every text is pasted from its
 source; `GET /ayah/{id}/details` returns both. Why a hadith is linked to an ayah, and how that is
 checked: [ADR 0002](docs/adr/0002-hadith-links-need-proof.md). Licences: [docs/sources.md](docs/sources.md).
+
+**Where the tafsirs quote each hadith.** Bayan ul Quran explains Al-Fatihah with Bukhari 4474
+(Al-Fatihah is the seven oft-repeated and the great Qur'an) and Bukhari 756 (no prayer without
+Al-Fatihah). Each hadith card now says which tafsir passages quote it
+("Quoted in 3 tafsir passages: Bayan ul Quran (اردو) · show where ..."), and "show where" opens
+that part of the passage with the quoted words marked. `build_mobile.py` finds these itself: the
+Arabic in each passage is matched letter by letter with each hadith's Arabic (vowel marks and
+letter forms aside). The salawat, "the Messenger of Allah said" and ayat quoted inside a hadith
+do not count; at least 20 other letters must match, in one hadith only. Now: 14 quotes of 5
+hadith in Bayan ul Quran and Ibn Kathir (English and Arabic).
 
 ## Brick App: the phone app (Android) and the website
 

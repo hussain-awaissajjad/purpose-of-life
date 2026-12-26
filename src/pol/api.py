@@ -52,7 +52,7 @@ from pol.models import load_model
 from pol.questions import is_course, surah_of
 from pol.tafheem import TafheemStore
 from pol.tafsir import TafsirStore
-from pol.writer import SourceRef, refs_from_answer, write_summary, writer_status
+from pol.writer import SourceRef, explain_error, refs_from_answer, write_summary, writer_status
 
 MODEL_PATH = Path("ml/models/best.joblib")
 APP = Path("app")
@@ -272,10 +272,8 @@ def create_app(
         except ValueError as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         except Exception as e:  # the model could not be reached, the key is wrong, and so on
-            code = getattr(e, "code", None) or getattr(e, "status_code", None)
-            why = "the free limit for now is used up" if code == 429 else type(e).__name__
-            raise HTTPException(status_code=502,
-                                detail=f"{status['provider']} did not answer: {why}") from e
+            raise HTTPException(status_code=502, detail=f"{status['provider']} did not answer: "
+                                                        f"{explain_error(e)}") from e
 
     @app.post("/rank")
     def rank(req: AskRequest):

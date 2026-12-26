@@ -63,7 +63,7 @@ def test_bundle_has_every_ayah_and_stores_shared_passages_once(tmp_path):
     pack = json.loads((tmp_path / "pack.json").read_text(encoding="utf-8"))
     assert [a["id"] for a in pack["surahs"][0]["ayat"]] == [f"Q1:{i}" for i in range(1, 8)]
     assert set(b["files"]) == {"pack.json", "details.json", "model_a.json", "agents.json",
-                               "study.json"}
+                               "study.json", "related.json"}
 
 
 def test_phone_model_learns_its_own_not_sure_line():

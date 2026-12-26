@@ -39,6 +39,10 @@ ROOT = Path(__file__).resolve().parents[2]
 # Notepad may save ".env" as ".env.txt" when Windows hides file endings: both are read.
 ENV_FILES = (ROOT / ".env", ROOT / ".env.txt")
 DEFAULT_MODEL = {"gemini": "gemini-3.8-flash", "claude": "claude-sonnet-5-6"}
+# Tried once when the first Gemini model is busy or too slow (it has its own free limit).
+GEMINI_FALLBACK = "gemini-3.5-flash-lite"
+BUSY = {429, 500, 502, 503, 504}
+TIMEOUT_S = 90
 KEYS = {"gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"), "claude": ("ANTHROPIC_API_KEY",)}
 PACKAGE = {"gemini": ("google.genai", "pip install google-genai"),
            "claude": ("anthropic", "pip install anthropic")}
@@ -82,7 +86,7 @@ SENTENCE_END = re.compile(r"[.!?\u06d4\u061f]+[\"'\u00bb)\]]*(?=\s|$)|\n+")
 class SourceRef(BaseModel):
     """One passage the app shows under "Best passages", in the same order."""
 
-    agent: Literal["tafheem", "tafsir", "hadith"]
+    agent: Literal["tafheem", "tafsir", "hadith", "namaz"]
     source: str  # passage key ("en-tafsir-maarif-ul-quran|Q1:7", "tafheem|fn9") or hadith id
     section: int = 0
 
@@ -183,10 +187,36 @@ def make_client(p: str):
     if p == "gemini":
         from google import genai
 
-        return genai.Client(http_options={"timeout": 45_000})  # milliseconds
+        return genai.Client(http_options={"timeout": TIMEOUT_S * 1000})  # milliseconds
     import anthropic
 
-    return anthropic.Anthropic(timeout=45.0, max_retries=1)
+    return anthropic.Anthropic(timeout=float(TIMEOUT_S), max_retries=1)
+
+
+def error_code(e: Exception) -> int | None:
+    code = getattr(e, "code", None) or getattr(e, "status_code", None)
+    if code is None and "timeout" in type(e).__name__.lower():
+        return 504
+    return code if isinstance(code, int) else None
+
+
+def explain_error(e: Exception) -> str:
+    """A plain sentence for the terminal and the app when the model gives no answer."""
+    code = error_code(e)
+    if code == 504:
+        return "it took too long to answer (504). Try again; it is often busy for a few minutes."
+    if code == 429:
+        return ("the free limit is used up for now (429). Wait a minute, or try again tomorrow "
+                "(the daily count starts again at midnight Pacific time).")
+    if code in (500, 502, 503):
+        return f"its servers are busy ({code}). Try again in a minute."
+    if code in (401, 403):
+        return f"the key was refused ({code}). Check the key in the .env file."
+    if code == 400 and "key" in str(e).lower():
+        return "the key is not valid (400). Check the key in the .env file."
+    if code == 404:
+        return f"the model was not found (404). Check POL_WRITER_MODEL. {e}"
+    return f"{type(e).__name__}: {str(e)[:200]}"
 
 
 # ------------------------------------------------------------------ the passages
@@ -381,10 +411,18 @@ def _claude(client, model: str, docs: list[dict], question: str):
 
 
 def _gemini(client, model: str, prompt: str) -> GeminiAnswer:
-    r = client.models.generate_content(
-        model=model, contents=prompt,
-        config={"system_instruction": GEMINI_RULES, "response_mime_type": "application/json",
-                "response_json_schema": GeminiAnswer.model_json_schema()})
+    config = {"system_instruction": GEMINI_RULES, "response_mime_type": "application/json",
+              "response_json_schema": GeminiAnswer.model_json_schema()}
+    # Thinking makes Gemini slow (the default level is medium); a short answer needs little.
+    level = os.environ.get("POL_WRITER_EFFORT", "low")
+    tries = ([{**config, "thinking_config": {"thinking_level": level}}] if level else []) + [config]
+    for i, cfg in enumerate(tries):
+        try:
+            r = client.models.generate_content(model=model, contents=prompt, config=cfg)
+            break
+        except Exception as e:  # a model without that thinking level: ask again without it
+            if error_code(e) != 400 or i == len(tries) - 1:
+                raise
     text = (_get(r, "text") or "").strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
     if not text:
@@ -400,7 +438,15 @@ def write_summary(question: str, refs: list[SourceRef], lib: AgentLibrary, clien
     client = client or make_client(p)
     if p == "gemini":
         texts = passages(lib, refs, lang)
-        answer = _gemini(client, model, build_prompt(texts, question))
+        prompt = build_prompt(texts, question)
+        fallback = os.environ.get("POL_WRITER_FALLBACK", GEMINI_FALLBACK)
+        try:
+            answer = _gemini(client, model, prompt)
+        except Exception as e:  # busy or too slow: once more with the lighter model
+            if error_code(e) not in BUSY or not fallback or fallback == model:
+                raise
+            model = fallback
+            answer = _gemini(client, model, prompt)
         return check_gemini(question, answer, [t for t, _, _ in texts], refs, model)
     docs = build_documents(lib, refs, lang)
     msg = _claude(client, model, docs, question)

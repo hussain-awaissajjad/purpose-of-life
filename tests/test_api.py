@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace as NS
 
 from fastapi.testclient import TestClient
 
@@ -239,3 +240,6 @@ def test_summary_writes_from_the_passages_and_links_each_sentence(tmp_path, monk
         bad = c.post("/summary", json={"question": "x", "sources": [
             {"agent": "tafsir", "source": "nowhere|Q1:6", "section": 0}]})
         assert bad.status_code == 422
+        fake.messages = NS(create=lambda **kw: (_ for _ in ()).throw(TimeoutError()))
+        slow = c.post("/summary", json={"question": "What is the straight path?", "sources": refs})
+        assert slow.status_code == 502 and "took too long" in slow.json()["detail"]

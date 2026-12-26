@@ -93,7 +93,7 @@ textarea{font:inherit;color:inherit}
 .best h3{margin:0 0 4px}.bp{border-top:1px solid var(--line);padding:10px 0 4px}.bp:first-of-type{border-top:0}
 .bp-head{margin:0 0 6px;font-size:14px}.bp .why{font-size:13px;color:var(--mute);margin:6px 0 0}
 .agent{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--gold-ink)}
-.agent.tafheem{background:#e3f1ee;color:#0d4a45}.agent.hadith{background:#eee8f6;color:#4b3a78}
+.agent.tafheem{background:#e3f1ee;color:#0d4a45}.agent.hadith{background:#eee8f6;color:#4b3a78}.agent.namaz{background:#e7efe0;color:#35562a}
 mark{background:#fbe7a6;color:inherit;border-radius:3px;padding:0 1px}
 .note-piece.focus{outline:2px solid var(--gold);outline-offset:6px;border-radius:6px}
 .progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:10px 0}
@@ -227,6 +227,37 @@ mark{background:#fbe7a6;color:inherit;border-radius:3px;padding:0 1px}
 @keyframes flash{from{background:light-dark(#fbefd6,#3a2f12)}to{background:transparent}}
 mark.used{background:light-dark(#fbe7b8,#5a4514);color:inherit;border-radius:4px;padding:0 2px}
 @media (prefers-reduced-motion:reduce){.bp.flash{animation:none;outline:2px solid var(--gold)}}
+/* Related ayat: other ayat of the Quran a tafsir quotes to explain this one */
+.related{margin-top:16px}
+.related > h3{font-size:17px;margin:14px 0 4px;display:flex;gap:8px;align-items:baseline}
+.related > h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.agent-rel{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.agent-rel > h3{margin-top:0}
+.rel{border-top:1px solid var(--line);padding:12px 0 6px}
+.related > .rel:first-of-type,.agent-rel .rel:first-of-type{border-top:0}
+.rel-head{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.rel-head strong{font-size:15px}
+.rel-sname{font-size:20px;color:var(--gold-ink)}
+.rel-ar{font-size:clamp(22px,5.5vw,28px);line-height:2.1;margin:2px 0}
+.rel .ur{font-size:17px}.rel .en{font-size:15px}
+.rel .why{font-size:14px;margin:6px 0 4px}
+.rel-proofs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.chip-btn{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer;color:inherit}
+.chip-btn:hover{border-color:var(--gold)}
+.chip-btn[aria-expanded="true"]{border-color:var(--gold);background:#fbf3dc}
+.namaz-note{font-size:14px}
+.namaz-note a{color:var(--gold-ink);font-weight:600}
+.nz-tafsir{border-top:1px solid var(--line);padding:6px 0}
+.nz-tafsir>.more{font-weight:600}
+.nz-piece{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.nz-piece .tx.ur{font-size:17px;line-height:2.2}
+.nz-piece .tx.ar{font-size:20px;line-height:1.9}
+.hq-ex{border-inline-start:3px solid var(--gold);background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0 2px}
+.hq-ex .tx{margin-top:4px}
+.hq-ex .tx.ar{font-size:20px;line-height:1.9}
+.hq-ex .tx.ur{font-size:17px;line-height:2.2}
+.rel-lesson{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.rel-lesson h4{margin:8px 0 0;font-size:16px}
 /* Read */
 .surah-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .surah-row{display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:"n name ar" "n meta ar";align-items:center;column-gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none}
@@ -239,9 +270,10 @@ mark.used{background:light-dark(#fbe7b8,#5a4514);color:inherit;border-radius:4px
 .reader-head .sub{color:var(--mute);margin:0 0 10px}
 .reader-head .btn{margin:0 0 8px}
 /* Study */
-.segmented{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 16px;width:fit-content;max-width:100%}
+.segmented{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 16px;width:fit-content;max-width:100%}
 .segmented a{text-decoration:none;font-weight:600;font-size:14px;padding:6px 16px;border-radius:99px;color:var(--mute)}
 .segmented a[aria-current=page]{background:var(--teal);color:#fff}
+@media (max-width:560px){.segmented{border-radius:18px;gap:2px}.segmented a{padding:6px 9px;font-size:13.5px}}
 .course-tile{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--card)}
 .tile-ar{font-size:30px;color:var(--gold-ink);line-height:1.6}
 .course-tile h3{font-size:20px;margin:0}

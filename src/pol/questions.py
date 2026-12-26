@@ -26,6 +26,7 @@ LABELS = AYAH_LABELS + SURAH_LABELS + COURSE_LABELS + [NOT_IN_LIBRARY]
 TRAIN_FILES = [
     Path("data/questions/al-fatihah-synthetic.csv"),
     Path("data/questions/tafsir-synthetic.csv"),  # questions taken from the tafsir passages
+    Path("data/questions/bayan-synthetic.csv"),  # more from Bayan ul Quran (Dr Israr Ahmad)
     Path("data/questions/off-topic-synthetic.csv"),  # so "not sure" is learned, not guessed
     Path("data/questions/study-synthetic.csv"),  # "I want to study ..." -> a study course
 ]

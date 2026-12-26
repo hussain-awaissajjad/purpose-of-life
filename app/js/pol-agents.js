@@ -9,6 +9,19 @@
 
   const W_DIRECT = 0.45, W_BANK = 0.55, W_ROUTER = 0.10, W_LANG = 0.03;
   const MIN_SCORE = 0.18, RELATIVE = 0.6, MIN_HADITH = 0.20, ALSO_SEE = 0.15;
+  const MAX_RELATED = 3;  // related ayat shown with an answer; the details show all of them
+  const W_PROOF = 0.015, MAX_PROOFS = 5;  // a related ayah more tafsirs quote comes a little first
+  // The namaz agent (src/pol/namaz.py): sections, hadith and related ayat about Al-Fatihah in namaz.
+  const MAX_NAMAZ = 3, W_NAMAZ = 0.01, W_NAMAZ_HADITH = 0.05;
+  const MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff\u0640]/g;
+  const NAMAZ_Q = new RegExp(
+    "(?<![a-z])(?:namaa?z|nimaa?z|namaz[a-z]*|salaa?h|salaa?t|rak[`'’]?a+[`'’]?a*h?t?s?|imam|" +
+    "jamaa?t|jamaah|jama'at|congregation|sajdah?|sajood|sujood|ruku|muqtadi|takbee?r|" +
+    "pray(?! for)|praying|prays|(?<!a )prayers?(?! for)|behind the imam)" +
+    "(?![a-z])|نماز|رکعت|امام|مقتدی|جماعت|سجد|رکوع|تکبیر|صلاة|صلاه|الصلوات|ركعة|" +
+    "ركعات|الإمام|الامام|المأموم|جماعة|السجود|الركوع");
+  const isNamazQuestion = q => NAMAZ_Q.test(q.toLowerCase().replace(MARKS, ""));
+  const surahOf = label => parseInt(label.replace(/^[SQ]+/, "").split(":")[0], 10);
 
   function cosine(a, b) {
     if (a.size > b.size) [a, b] = [b, a];
@@ -26,8 +39,10 @@
   const round4 = x => Math.round(x * 1e4) / 1e4;
 
   class Library {
-    // details = details.json, agents = agents.json, model = a POLCore.ModelA
-    constructor(details, agents, model) {
+    // details = details.json, agents = agents.json, model = a POLCore.ModelA,
+    // related = related.json (other ayat of the Quran linked to these, with proof), if built
+    constructor(details, agents, model, related) {
+      this.related = related || {links: [], ayat: {}};
       this.model = model;
       this.notInLibrary = model.notInLibrary;
       this.texts = Object.assign({}, details.passages);
@@ -37,6 +52,9 @@
       this.bankRaw = agents.bank;
       this.hadith = details.hadith;
       this.links = Object.assign({}, details.ayat, details.surahs || {});
+      const nz = agents.namaz || {};
+      this.namazSections = new Map((nz.sections || []).map(([k, i, s]) => [k + "\u0000" + i, s]));
+      this.namazHadith = new Set((nz.hadith || []).map(([h]) => h));
       this.ready = false;
     }
 
@@ -49,7 +67,36 @@
         m.sections.forEach(([a, b], index) => this.sections.push({key, index, vec: this.model.vector(text.slice(a, b))}));
       }
       this.bank = this.bankRaw.map(([text, topic]) => ({text, topic, vec: this.model.vector(text)}));
+      this.relatedVecs = this.related.links.map(x => this.model.vector(this.relatedText(x)));
       this.ready = true;
+    }
+
+    // What a related ayah is compared with: why it is related, and its translations.
+    relatedText(link) {
+      const parts = [link.note];
+      for (let a = link.first; a <= link.last; a++) {
+        const t = this.related.ayat[`${link.surah}:${a}`];
+        parts.push(t.en, t.ur);
+      }
+      return parts.join(" ");
+    }
+
+    // The related-ayat agent: ayat elsewhere in the Quran linked (with proof) to this ayah or
+    // surah, closest to the question first. Their texts are pasted from the library.
+    // For a question about namaz, the surah's related ayat about namaz come in too, a little first.
+    relatedAgent(question, label, n = MAX_RELATED, namaz = false) {
+      this.prepare();
+      const q = this.model.vector(question);
+      const found = [], surah = surahOf(label);
+      this.related.links.forEach((x, i) => {
+        const about = namaz && (x.topics || []).includes("namaz") && surahOf(x.target) === surah;
+        if (x.target === label || about) {
+          const s = cosine(q, this.relatedVecs[i]) + W_PROOF * (Math.min(x.proofs.length, MAX_PROOFS) - 1);
+          found.push([round4(s + (about ? W_NAMAZ_HADITH : 0)), i]);
+        }
+      });
+      found.sort((a, b) => (b[0] - a[0]) || (a[1] - b[1]));
+      return found.slice(0, n).map(([score, i]) => ({...this.related.links[i], score}));
     }
 
     route(top, minConfidence) {
@@ -125,7 +172,7 @@
       return {agent: "tafsir", items, note: items.length ? "" : "No tafsir section clearly answers this."};
     }
 
-    hadithAgent(question, search, n = 2) {
+    hadithAgent(question, search, n = 2, namaz = false) {
       const q = this.model.vector(question);
       const found = new Map();
       for (const lab of search) {
@@ -133,17 +180,36 @@
           const h = this.hadith[link.id];
           let s = 0;
           for (const t of Object.values(h.texts)) if (t) s = Math.max(s, cosine(q, this.model.vector(t)));
+          if (namaz && this.namazHadith.has(link.id)) s += W_NAMAZ_HADITH;
           if (!("ar" in h.texts)) continue;
           if (s > (found.get(link.id) || [-1])[0]) found.set(link.id, [s, h, link]);
         }
       }
-      const ranked = [...found.values()].filter(f => f[0] >= MIN_HADITH)
+      // For a question about namaz, the hadith about namaz stay even when the words differ.
+      const ranked = [...found.entries()].filter(([i, f]) => f[0] >= MIN_HADITH || (namaz && this.namazHadith.has(i))).map(([, f]) => f)
         .sort((x, y) => ((x[2].level !== "ayah") - (y[2].level !== "ayah")) || (y[0] - x[0])).slice(0, n);
       const items = ranked.map(([s, h, link]) => ({agent: "hadith", source: h.id,
         name: `${h.collection_name} ${h.display_number}`, scholar: "", language: "ar",
         covers: search.slice(0, 1), section: 0, start: 0, end: h.texts.ar.length,
         text: h.texts.ar, score: round4(s), matched: link.why, level: link.level}));
       return {agent: "hadith", items, note: items.length ? "" : "No hadith is linked to this yet."};
+    }
+
+    // The namaz agent: the tafsir sections about Al-Fatihah in namaz (marked by the build from the
+    // words in them) that answer the question best, one per tafsir, not those the tafsir agent brought.
+    namazAgent(all, skip, n = MAX_NAMAZ) {
+      const ranked = all.filter(r => this.namazSections.has(r.key + "\u0000" + r.index) && !skip.has(r.key + "\u0000" + r.index))
+        .map(r => ({...r, score: r.score + W_NAMAZ * Math.min(this.namazSections.get(r.key + "\u0000" + r.index), 6)}))
+        .sort(byScore);
+      const items = [], seen = new Set();
+      for (const r of ranked) {
+        const slug = r.key.split("|")[0];
+        if (items.length === n) break;
+        if (seen.has(slug)) continue;
+        seen.add(slug);
+        items.push(this.excerpt("namaz", r));
+      }
+      return {agent: "namaz", items, note: items.length ? "" : "No tafsir section about namaz is in this build."};
     }
 
     // The checker: an excerpt stays only if it is exactly the stored text at the stored place.
@@ -164,15 +230,23 @@
       if (core) top = core.studyRule(question, top, this.model.studyCues);
       const router = this.route(top, minConfidence);
       let results = [];
-      if (router.kind === "ayah" || router.kind === "surah") {
+      const asked = router.kind === "ayah" || router.kind === "surah";
+      const namaz = asked && this.namazSections.size > 0 && isNamazQuestion(question);
+      if (asked) {
         const all = this.scores(question, router.search, lang);
-        results = [this.tafheemAgent(all, router.search), this.tafsirAgent(all),
-          this.hadithAgent(question, router.search)];
+        const tafsir = this.tafsirAgent(all);
+        results = [this.tafheemAgent(all, router.search), tafsir];
+        if (namaz) results.push(this.namazAgent(all, new Set(tafsir.items.map(e => e.source + "\u0000" + e.section))));
+        let search = router.search;
+        const s = "S" + surahOf(router.label);
+        if (namaz && !search.includes(s)) search = search.concat([s]);  // namaz hadith are the surah's
+        results.push(this.hadithAgent(question, search, 2, namaz));
       }
       const [checked, problems] = this.check(results);
-      return {question, router, results: checked, problems};
+      const related = asked ? this.relatedAgent(question, router.label, MAX_RELATED, namaz) : [];
+      return {question, router, results: checked, problems, related, namaz};
     }
   }
 
-  return {Library, cosine};
+  return {Library, cosine, isNamazQuestion};
 });

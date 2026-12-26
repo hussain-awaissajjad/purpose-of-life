@@ -1,6 +1,49 @@
 # Changelog
 
 ## [Unreleased]
+### Hadith: Sunan Abi Dawud 604 (26 Dec 2026)
+- "The imam is to be followed ... when he recites, keep silent", linked to Surah Al-Fatihah:
+  Ibn Kathir (Arabic) cites it as Abu Dawud 604 on reciting behind the imam (basis
+  `tafsir:ar-tafsir-ibn-kathir`). Abu Dawud's own remark that the addition is not preserved is
+  part of the downloaded text, and the grades (Al-Albani: Sahih) are shown
+- It is the 4th hadith about namaz; for a namaz question, namaz hadith are offered even when the
+  question's words differ from the hadith's
+### Brick N: namaz (26 Dec 2026)
+- The namaz agent: for a question about namaz it adds the tafsirs' sections about Al-Fatihah in
+  namaz; the hadith and related ayat about namaz come first (Python and phone: 0 differences)
+- A Namaz view in the study course: Al-A'raf 7:204 and 2 more ayat, Bukhari 756, Muslim 395 and
+  Bukhari 782, and 32 tafsir sections, by tafsir, with a "scholars differ; not a fatwa" note
+- `data/quran/related-ayat.csv` gains a Topic column; 7:204 is marked `namaz`, and its note now
+  says it is used in the discussion of reciting behind the imam (not one side's argument)
+### Hadith quoted in the tafsirs (26 Dec 2026)
+- Each hadith shows the tafsir passages that quote it, with "show where": Bukhari 4474 and 756 in
+  Bayan ul Quran and Ibn Kathir, Muslim 395 (the prayer divided in two) and more; 14 quotes
+- Found by matching each passage's Arabic with each hadith's Arabic, letter by letter; stock
+  phrases and ayat inside a hadith do not count (`pol.related.hadith_quotes`)
+### Brick R: related ayat (26 Dec 2026)
+- 56 ayat from 41 other surahs linked to Al-Fatihah (5 to the whole surah, 51 to its ayat), each
+  with proof: a tafsir in the library quotes it while explaining Al-Fatihah (103 quotes from
+  Ibn Kathir in 3 languages, Maarif-ul-Quran, Bayan ul Quran and Fi Zilal)
+- Found by matching the tafsirs' Arabic quotes with the whole Qur'an, not from memory; every
+  build checks each quote is in its passage and points at its ayah
+- The related-ayat agent picks the 3 closest to the question for each answer; Python and the
+  phone agree on 310 questions
+- Shown in every answer, in each ayah's tafsir and hadith, in each lesson, in a new "Related
+  ayat" view of the course (`#/study/S1/related`) and on the Library page; "show where" opens
+  the tafsir passage with the quote marked
+- `scripts/find_related_ayat.py` lists the ayat the tafsirs quote that are not linked yet;
+  `scripts/fetch_related_ayat.py` writes their texts; ready for the next surahs
+### More questions from Bayan ul Quran (26 Dec 2026)
+- `bayan-synthetic.csv`: 506 questions from Dr Israr Ahmad's Bayan ul Quran, 47 topics covering
+  all six of its passages on Al-Fatihah, in English, Urdu, Roman Urdu and Arabic (Bayan had 88)
+- `bayan-test.csv`: 63 test questions written separately; training questions too close to any
+  test question were left out (one was)
+- Model A before -> after: Bayan test 79.4% -> 87.3% (Arabic 70% -> 90%, Roman Urdu 82% -> 100%),
+  tafsir test 90.6% -> 93.3%, Set-100 94.9% -> 96.9%, study test 88.9% (same)
+- One topic was dropped after the first try: "where does the praise part end" taught
+  "hamd o sana" -> ayah 4 and broke a Set-100 question
+- The agents' question bank reads both files (206 topics, 1,463 questions); Python and the
+  phone give the same passages on 310 test questions
 ### Brick W: the short answer (writer agent: Gemini or Claude)
 - Online, each answer in the chat starts with a short answer written only from the best
   passages; each sentence ends with numbers that open the passage with its words marked
@@ -12,6 +55,9 @@
   `ANTHROPIC_API_KEY`, `POL_WRITER`, `POL_WRITER_MODEL`
 - Best passages are numbered; the Library page says when short answers are on and where the
   question goes
+- Fix for "504 DEADLINE_EXCEEDED" from Gemini: thinking set to low, 90 s instead of 45 s, and
+  one more try with `gemini-3.5-flash-lite` when the first model is busy or too slow; errors
+  are explained in one line instead of a traceback (`ask.py`, `/summary`)
 - Keys can be written in a `.env` file in the project folder (`.env.example`), so they work in
   any terminal; `serve.py` prints whether short answers are on and what is missing
 - The app keeps looking for the server every 15 seconds while it is offline, and also tries

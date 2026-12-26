@@ -12,6 +12,7 @@ from pol.writer import (
     SourceRef,
     build_documents,
     check,
+    explain_error,
     find_words,
     load_env_file,
     write_summary,
@@ -141,15 +142,28 @@ def test_a_gemini_key_chooses_gemini_unless_told_otherwise(monkeypatch):
 
 
 # ---------------------------------------------------------------- Gemini
-class FakeGemini:
-    """Records the request and answers with the JSON it was given, like models.generate_content."""
+class GeminiError(Exception):
+    def __init__(self, code):
+        super().__init__(f"{code} ERROR")
+        self.code = code
 
-    def __init__(self, answer):
-        self.answer, self.calls = answer, []
+
+class FakeGemini:
+    """Records the request and answers with the JSON it was given, like models.generate_content.
+
+    fail: {model name: error code} for models that are busy; no_thinking: models that refuse
+    the thinking setting with a 400, as an older model would."""
+
+    def __init__(self, answer, fail=None, no_thinking=()):
+        self.answer, self.fail, self.no_thinking, self.calls = answer, fail or {}, no_thinking, []
         self.models = self
 
     def generate_content(self, **kw):
         self.calls.append(kw)
+        if kw["model"] in self.no_thinking and "thinking_config" in kw["config"]:
+            raise GeminiError(400)
+        if kw["model"] in self.fail:
+            raise GeminiError(self.fail[kw["model"]])
         return NS(text=json.dumps(self.answer, ensure_ascii=False))
 
 
@@ -211,3 +225,36 @@ def test_the_env_file_gives_the_key_without_touching_the_terminal(tmp_path, monk
     assert os.environ["POL_WRITER_MODEL"] == "set-in-terminal"  # the terminal wins
     assert writer_status()["provider"] == "gemini"
     assert load_env_file((tmp_path / "missing",)) is None
+
+
+GOOD = {"sentences": [{"text": "Guidance is being shown the way.",
+                       "quotes": [{"n": 2, "words": "Guidance means being shown the way"}]}]}
+
+
+def test_gemini_thinks_little_and_an_older_model_is_asked_again(lib):
+    fake = FakeGemini(GOOD, no_thinking=("gemini-3.8-flash",))
+    s = write_summary("What is guidance?", REFS, lib, client=fake, using="gemini")
+    assert fake.calls[0]["config"]["thinking_config"] == {"thinking_level": "low"}
+    assert "thinking_config" not in fake.calls[1]["config"]
+    assert s.model == "gemini-3.8-flash" and s.sentences[0].cites == [2]
+
+
+def test_a_busy_or_slow_gemini_hands_over_to_the_lighter_model(lib):
+    fake = FakeGemini(GOOD, fail={"gemini-3.8-flash": 504})
+    s = write_summary("What is guidance?", REFS, lib, client=fake, using="gemini")
+    assert [c["model"] for c in fake.calls] == ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    assert s.model == "gemini-3.5-flash-lite" and s.sentences
+    both = FakeGemini(GOOD, fail={"gemini-3.8-flash": 429, "gemini-3.5-flash-lite": 429})
+    with pytest.raises(GeminiError):
+        write_summary("What is guidance?", REFS, lib, client=both, using="gemini")
+    wrong_key = FakeGemini(GOOD, fail={"gemini-3.8-flash": 403})
+    with pytest.raises(GeminiError):  # a refused key is not "busy": no second model
+        write_summary("What is guidance?", REFS, lib, client=wrong_key, using="gemini")
+    assert len(wrong_key.calls) == 1
+
+
+def test_errors_are_explained_in_plain_words():
+    assert "took too long" in explain_error(GeminiError(504))
+    assert "free limit" in explain_error(GeminiError(429))
+    assert ".env" in explain_error(GeminiError(403))
+    assert "took too long" in explain_error(type("ReadTimeout", (Exception,), {})("slow"))

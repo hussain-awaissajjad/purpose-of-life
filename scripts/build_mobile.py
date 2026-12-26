@@ -47,7 +47,16 @@ def main() -> None:
                      tafheem_dir=tafheem_lib.OUT)
     size = sum(f.stat().st_size for f in BUNDLE.rglob("*") if f.is_file()) / 1e6
     print(f"Saved {BUNDLE}: {b['ayat']} ayat, {b['passages']} tafsir passages, "
-          f"{b['hadith']} hadith, {len(b['files'])} files, {size:.1f} MB")
+          f"{b['hadith']} hadith, {b['related']} related ayat, {len(b['files'])} files, "
+          f"{size:.1f} MB")
+    nz = b["namaz"]
+    print(f"  Namaz: {nz['study']} tafsir sections, {nz['hadith']} hadith and {nz['related']} "
+          "related ayat about Al-Fatihah in namaz")
+    if b["hadith_quoted"]:
+        print(f"  The tafsirs quote the hadith in {b['hadith_quoted']} places "
+              "(shown on each hadith with 'show where')")
+    for p in b["related_problems"]:  # a related ayah whose proof could not be checked is left out
+        print(f"  WARNING: related ayah left out: {p}")
 
     if args.android:
         if WWW.exists():

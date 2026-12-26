@@ -19,6 +19,9 @@ Basis values:
 - `tafsir:<edition>`: that tafsir cites the hadith in its commentary (Key = a phrase from the
   citation). For a single ayah, the commentary passage must cover only that ayah.
 
+The app also shows where the tafsirs quote each linked hadith. That is found by the build, not
+written in this file: see "Where the tafsirs quote each hadith" in the main README.
+
 A hadith that only *seems* related to an ayah (my or your judgement) is not linked until a
 tafsir or a qualified teacher makes the link. Grades come from the Hadith API (Al-Albani and
 others); Bukhari and Muslim are shown as Sahih collections.

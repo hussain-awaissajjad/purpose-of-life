@@ -3,3 +3,5 @@ run,test,train_size,extras,checked_only,best_model,best_accuracy,best_top2,all_a
 2026-12-24_162632,"98 questions: Set-100, written separately from training",372,data/questions/al-fatihah-synthetic-roman-extra.csv,False,D: BGE-M3 + TF-IDF,95.9%,99.0%,0=41.8%; A=94.9%; B=72.4%; C=92.9%; D=95.9%
 2026-12-24_190837,98 questions: Set-100,936,data\questions\al-fatihah-synthetic-roman-extra.csv,False,D: BGE-M3 + TF-IDF,93.9%,98.0%,A=91.8%; C=89.8%; D=93.9%
 2026-12-25_171135,149 questions: Tafsir test,1424,data/questions/al-fatihah-synthetic-roman-extra.csv,False,D: BGE-M3 + TF-IDF,91.9%,99.3%,0=49.0%; A=90.6%; C=89.3%; D=91.9%,91.9%,-
+2026-12-26_160957,98 questions: Set-100,1989,-,False,A: TF-IDF characters,96.9%,100.0%,A=96.9%; D=94.9%,96.9%,-
+2026-12-26_161344,63 questions: Bayan test,1991,-,False,A: TF-IDF characters,87.3%,96.8%,A=87.3%; D=85.7%,87.3%,-

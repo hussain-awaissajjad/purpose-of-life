@@ -42,6 +42,30 @@ results (tested on 248 questions: 0 differences).
   Google or Anthropic; on Gemini's free tier Google may use them to improve its products. The
   Library page says so.
 
+## The related-ayat agent (added 26 Dec 2026)
+- **What:** ayat elsewhere in the Qur'an that explain the surah or one of its ayat (Al-Hijr 15:87
+  for Al-Fatihah). Asked for by Hussain for answers and for the study of a surah.
+- **Proof, not memory:** the ayat were found by matching every vocalised Arabic run in the
+  tafsir passages against the whole Qur'an (letters only, so different printings match), plus
+  the ayah numbers the English tafsirs give. A link is kept only when its quote is word for word
+  in the passage and points at that ayah; `pol/related.py` checks this on every build.
+- **Choosing:** the agent compares the question with each linked ayah's note and translations
+  (char n-gram TF-IDF, like the other agents), plus a small push (0.015 for each extra tafsir that
+  quotes it, up to 5). Comparing with the tafsir text around each quote was tried and made the
+  choice worse (12 instead of 19 right first on 24 test questions). Python and the phone give the
+  same picks (310 questions, 0 differences).
+- **Texts:** Arabic from Tanzil when the library has the ayah (else quranenc via quran-json);
+  Urdu Maududi and English Saheeh International via quran-json.
+
+## The namaz agent (added 26 Dec 2026)
+- **What:** for a question about namaz, up to 3 tafsir sections about Al-Fatihah in namaz (one per
+  tafsir, not those the tafsir agent already brought), and the namaz hadith and related ayat
+  first (+0.05). Asked for by Hussain, with Al-A'raf 7:204 as the example.
+- **How it knows:** the build counts namaz words in each text (`pol/namaz.py`); the question is
+  recognised by a pattern that is the same in Python and JavaScript. No model, no memory.
+- **Care:** scholars differ on parts of this; every namaz box shows that, and that it is not a
+  fatwa.
+
 ## Not yet
 - **Sahaba agent:** needs a library of the Companions' lives (Seerah books with permission).
 

@@ -1,0 +1,9 @@
+{
+ "models": "A,D",
+ "extra": [],
+ "skip": [],
+ "checked_only": false,
+ "test_file": "data\\questions\\bayan-test.csv",
+ "train_size": 1991,
+ "test": "63 questions: Bayan test"
+}

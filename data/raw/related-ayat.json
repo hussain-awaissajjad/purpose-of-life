@@ -1,0 +1,579 @@
+{
+ "source": {
+  "arabic": "Uthmani text of The Noble Qur'an Encyclopedia (quranenc.com), via quran-json; the app shows Tanzil's text instead when data/library/quran.json has the ayah",
+  "english": "Saheeh International, via Tanzil.net",
+  "urdu": "Abul A'la Maududi, via Tanzil.net",
+  "packaged_by": "quran-json 3.1.2 (npm, CC BY-SA 4.0), only the ayat named in data/quran/related-ayat.csv",
+  "note": "Check Tanzil's translation terms before any public or commercial use."
+ },
+ "surahs": {
+  "2": {
+   "name": "Al-Baqarah",
+   "arabic_name": "البقرة",
+   "meaning": "The Cow",
+   "ayat": 286
+  },
+  "3": {
+   "name": "Ali 'Imran",
+   "arabic_name": "آل عمران",
+   "meaning": "Family of Imran",
+   "ayat": 200
+  },
+  "4": {
+   "name": "An-Nisa",
+   "arabic_name": "النساء",
+   "meaning": "The Women",
+   "ayat": 176
+  },
+  "5": {
+   "name": "Al-Ma'idah",
+   "arabic_name": "المائدة",
+   "meaning": "The Table Spread",
+   "ayat": 120
+  },
+  "6": {
+   "name": "Al-An'am",
+   "arabic_name": "الأنعام",
+   "meaning": "The Cattle",
+   "ayat": 165
+  },
+  "7": {
+   "name": "Al-A'raf",
+   "arabic_name": "الأعراف",
+   "meaning": "The Heights",
+   "ayat": 206
+  },
+  "10": {
+   "name": "Yunus",
+   "arabic_name": "يونس",
+   "meaning": "Jonah",
+   "ayat": 109
+  },
+  "11": {
+   "name": "Hud",
+   "arabic_name": "هود",
+   "meaning": "Hud",
+   "ayat": 123
+  },
+  "13": {
+   "name": "Ar-Ra'd",
+   "arabic_name": "الرعد",
+   "meaning": "The Thunder",
+   "ayat": 43
+  },
+  "14": {
+   "name": "Ibrahim",
+   "arabic_name": "ابراهيم",
+   "meaning": "Abraham",
+   "ayat": 52
+  },
+  "15": {
+   "name": "Al-Hijr",
+   "arabic_name": "الحجر",
+   "meaning": "The Rocky Tract",
+   "ayat": 99
+  },
+  "16": {
+   "name": "An-Nahl",
+   "arabic_name": "النحل",
+   "meaning": "The Bee",
+   "ayat": 128
+  },
+  "17": {
+   "name": "Al-Isra",
+   "arabic_name": "الإسراء",
+   "meaning": "The Night Journey",
+   "ayat": 111
+  },
+  "18": {
+   "name": "Al-Kahf",
+   "arabic_name": "الكهف",
+   "meaning": "The Cave",
+   "ayat": 110
+  },
+  "19": {
+   "name": "Maryam",
+   "arabic_name": "مريم",
+   "meaning": "Mary",
+   "ayat": 98
+  },
+  "20": {
+   "name": "Taha",
+   "arabic_name": "طه",
+   "meaning": "Ta-Ha",
+   "ayat": 135
+  },
+  "21": {
+   "name": "Al-Anbya",
+   "arabic_name": "الأنبياء",
+   "meaning": "The Prophets",
+   "ayat": 112
+  },
+  "24": {
+   "name": "An-Nur",
+   "arabic_name": "النور",
+   "meaning": "The Light",
+   "ayat": 64
+  },
+  "25": {
+   "name": "Al-Furqan",
+   "arabic_name": "الفرقان",
+   "meaning": "The Criterion",
+   "ayat": 77
+  },
+  "26": {
+   "name": "Ash-Shu'ara",
+   "arabic_name": "الشعراء",
+   "meaning": "The Poets",
+   "ayat": 227
+  },
+  "27": {
+   "name": "An-Naml",
+   "arabic_name": "النمل",
+   "meaning": "The Ant",
+   "ayat": 93
+  },
+  "28": {
+   "name": "Al-Qasas",
+   "arabic_name": "القصص",
+   "meaning": "The Stories",
+   "ayat": 88
+  },
+  "29": {
+   "name": "Al-'Ankabut",
+   "arabic_name": "العنكبوت",
+   "meaning": "The Spider",
+   "ayat": 69
+  },
+  "30": {
+   "name": "Ar-Rum",
+   "arabic_name": "الروم",
+   "meaning": "The Romans",
+   "ayat": 60
+  },
+  "32": {
+   "name": "As-Sajdah",
+   "arabic_name": "السجدة",
+   "meaning": "The Prostration",
+   "ayat": 30
+  },
+  "33": {
+   "name": "Al-Ahzab",
+   "arabic_name": "الأحزاب",
+   "meaning": "The Combined Forces",
+   "ayat": 73
+  },
+  "37": {
+   "name": "As-Saffat",
+   "arabic_name": "الصافات",
+   "meaning": "Those who set the Ranks",
+   "ayat": 182
+  },
+  "38": {
+   "name": "Sad",
+   "arabic_name": "ص",
+   "meaning": "The Letter \"Saad\"",
+   "ayat": 88
+  },
+  "40": {
+   "name": "Ghafir",
+   "arabic_name": "غافر",
+   "meaning": "The Forgiver",
+   "ayat": 85
+  },
+  "42": {
+   "name": "Ash-Shuraa",
+   "arabic_name": "الشورى",
+   "meaning": "The Consultation",
+   "ayat": 53
+  },
+  "43": {
+   "name": "Az-Zukhruf",
+   "arabic_name": "الزخرف",
+   "meaning": "The Ornaments of Gold",
+   "ayat": 89
+  },
+  "47": {
+   "name": "Muhammad",
+   "arabic_name": "محمد",
+   "meaning": "Muhammad",
+   "ayat": 38
+  },
+  "51": {
+   "name": "Adh-Dhariyat",
+   "arabic_name": "الذاريات",
+   "meaning": "The Winnowing Winds",
+   "ayat": 60
+  },
+  "58": {
+   "name": "Al-Mujadila",
+   "arabic_name": "المجادلة",
+   "meaning": "The Pleading Woman",
+   "ayat": 22
+  },
+  "59": {
+   "name": "Al-Hashr",
+   "arabic_name": "الحشر",
+   "meaning": "The Exile",
+   "ayat": 24
+  },
+  "64": {
+   "name": "At-Taghabun",
+   "arabic_name": "التغابن",
+   "meaning": "The Mutual Disillusion",
+   "ayat": 18
+  },
+  "67": {
+   "name": "Al-Mulk",
+   "arabic_name": "الملك",
+   "meaning": "The Sovereignty",
+   "ayat": 30
+  },
+  "73": {
+   "name": "Al-Muzzammil",
+   "arabic_name": "المزمل",
+   "meaning": "The Enshrouded One",
+   "ayat": 20
+  },
+  "78": {
+   "name": "An-Naba",
+   "arabic_name": "النبإ",
+   "meaning": "The Tidings",
+   "ayat": 40
+  },
+  "87": {
+   "name": "Al-A'la",
+   "arabic_name": "الأعلى",
+   "meaning": "The Most High",
+   "ayat": 19
+  },
+  "90": {
+   "name": "Al-Balad",
+   "arabic_name": "البلد",
+   "meaning": "The City",
+   "ayat": 20
+  }
+ },
+ "ayat": {
+  "2:90": {
+   "ar": "بِئۡسَمَا ٱشۡتَرَوۡاْ بِهِۦٓ أَنفُسَهُمۡ أَن يَكۡفُرُواْ بِمَآ أَنزَلَ ٱللَّهُ بَغۡيًا أَن يُنَزِّلَ ٱللَّهُ مِن فَضۡلِهِۦ عَلَىٰ مَن يَشَآءُ مِنۡ عِبَادِهِۦۖ فَبَآءُو بِغَضَبٍ عَلَىٰ غَضَبٖۚ وَلِلۡكَٰفِرِينَ عَذَابٞ مُّهِينٞ",
+   "en": "How wretched is that for which they sold themselves - that they would disbelieve in what Allah has revealed through [their] outrage that Allah would send down His favor upon whom He wills from among His servants. So they returned having [earned] wrath upon wrath. And for the disbelievers is a humiliating punishment",
+   "ur": "کیسا برا ذریعہ ہے جس سے یہ اپنے نفس کی تسلی حاصل کرتے ہیں کہ جو ہدایت اللہ نے نازل کی ہے، اس کو قبول کرنے سے صرف اِس ضد کی بنا پر انکار کر رہے ہیں کہ اللہ نے اپنے فضل (وحی و رسالت) سے اپنے جس بندے کو خود چاہا، نواز دیا! لہٰذا اب یہ غضب بالائے غضب کے مستحق ہوگئے ہیں اور ایسے کافروں کے لیے سخت آمیز سزا مقرر ہے"
+  },
+  "3:7": {
+   "ar": "هُوَ ٱلَّذِيٓ أَنزَلَ عَلَيۡكَ ٱلۡكِتَٰبَ مِنۡهُ ءَايَٰتٞ مُّحۡكَمَٰتٌ هُنَّ أُمُّ ٱلۡكِتَٰبِ وَأُخَرُ مُتَشَٰبِهَٰتٞۖ فَأَمَّا ٱلَّذِينَ فِي قُلُوبِهِمۡ زَيۡغٞ فَيَتَّبِعُونَ مَا تَشَٰبَهَ مِنۡهُ ٱبۡتِغَآءَ ٱلۡفِتۡنَةِ وَٱبۡتِغَآءَ تَأۡوِيلِهِۦۖ وَمَا يَعۡلَمُ تَأۡوِيلَهُۥٓ إِلَّا ٱللَّهُۗ وَٱلرَّـٰسِخُونَ فِي ٱلۡعِلۡمِ يَقُولُونَ ءَامَنَّا بِهِۦ كُلّٞ مِّنۡ عِندِ رَبِّنَاۗ وَمَا يَذَّكَّرُ إِلَّآ أُوْلُواْ ٱلۡأَلۡبَٰبِ",
+   "en": "It is He who has sent down to you, [O Muhammad], the Book; in it are verses [that are] precise - they are the foundation of the Book - and others unspecific. As for those in whose hearts is deviation [from truth], they will follow that of it which is unspecific, seeking discord and seeking an interpretation [suitable to them]. And no one knows its [true] interpretation except Allah. But those firm in knowledge say, \"We believe in it. All [of it] is from our Lord.\" And no one will be reminded except those of understanding",
+   "ur": "وہی خدا ہے، جس نے یہ کتاب تم پر نازل کی ہے اِس کتاب میں دو طرح کی آیات ہیں: ایک محکمات، جو کتاب کی اصل بنیاد ہیں اور دوسری متشابہات جن لوگوں کے دلو ں میں ٹیڑھ ہے، وہ فتنے کی تلاش میں ہمیشہ متشابہات ہی کے پیچھے پڑے رہتے ہیں اور اُن کو معنی پہنانے کی کوشش کیا کرتے ہیں، حالانکہ ان کا حقیقی مفہوم اللہ کے سوا کوئی نہیں جانتا بخلا ف اِس کے جو لوگ علم میں پختہ کار ہیں، وہ کہتے ہیں کہ \"ہمارا اُن پر ایمان ہے، یہ سب ہمارے رب ہی کی طرف سے ہیں\" اور سچ یہ ہے کہ کسی چیز سے صحیح سبق صرف دانشمند لوگ ہی حاصل کرتے ہیں"
+  },
+  "3:8": {
+   "ar": "رَبَّنَا لَا تُزِغۡ قُلُوبَنَا بَعۡدَ إِذۡ هَدَيۡتَنَا وَهَبۡ لَنَا مِن لَّدُنكَ رَحۡمَةًۚ إِنَّكَ أَنتَ ٱلۡوَهَّابُ",
+   "en": "[Who say], \"Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower",
+   "ur": "وہ اللہ سے دعا کرتے رہتے ہیں کہ: \"پروردگار! جب تو ہمیں سیدھے رستہ پر لگا چکا ہے، تو پھر کہیں ہمارے دلوں کو کجی میں مبتلا نہ کر دیجیو ہمیں اپنے خزانہ فیض سے رحمت عطا کر کہ تو ہی فیاض حقیقی ہے"
+  },
+  "4:69": {
+   "ar": "وَمَن يُطِعِ ٱللَّهَ وَٱلرَّسُولَ فَأُوْلَـٰٓئِكَ مَعَ ٱلَّذِينَ أَنۡعَمَ ٱللَّهُ عَلَيۡهِم مِّنَ ٱلنَّبِيِّـۧنَ وَٱلصِّدِّيقِينَ وَٱلشُّهَدَآءِ وَٱلصَّـٰلِحِينَۚ وَحَسُنَ أُوْلَـٰٓئِكَ رَفِيقٗا",
+   "en": "And whoever obeys Allah and the Messenger - those will be with the ones upon whom Allah has bestowed favor of the prophets, the steadfast affirmers of truth, the martyrs and the righteous. And excellent are those as companions",
+   "ur": "جو اللہ اور رسول کی اطاعت کرے گا وہ ان لوگوں کے ساتھ ہوگا جن پر اللہ نے انعام فرمایا ہے یعنی انبیا٫ اور صدیقین اور شہدا٫ اور صالحین کیسے اچھے ہیں یہ رفیق جو کسی کو میسر آئیں"
+  },
+  "4:70": {
+   "ar": "ذَٰلِكَ ٱلۡفَضۡلُ مِنَ ٱللَّهِۚ وَكَفَىٰ بِٱللَّهِ عَلِيمٗا",
+   "en": "That is the bounty from Allah, and sufficient is Allah as Knower",
+   "ur": "یہ حقیقی فضل ہے جو اللہ کی طرف سے ملتا ہے اور حقیقت جاننے کے لیے بس اللہ ہی کا علم کافی ہے"
+  },
+  "4:136": {
+   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ ءَامِنُواْ بِٱللَّهِ وَرَسُولِهِۦ وَٱلۡكِتَٰبِ ٱلَّذِي نَزَّلَ عَلَىٰ رَسُولِهِۦ وَٱلۡكِتَٰبِ ٱلَّذِيٓ أَنزَلَ مِن قَبۡلُۚ وَمَن يَكۡفُرۡ بِٱللَّهِ وَمَلَـٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ وَٱلۡيَوۡمِ ٱلۡأٓخِرِ فَقَدۡ ضَلَّ ضَلَٰلَۢا بَعِيدًا",
+   "en": "O you who have believed, believe in Allah and His Messenger and the Book that He sent down upon His Messenger and the Scripture which He sent down before. And whoever disbelieves in Allah, His angels, His books, His messengers, and the Last Day has certainly gone far astray",
+   "ur": "اے لوگو جو ایمان لائے ہو، ایمان لاؤ اللہ پر اور اس کے رسول پر اور اس کتاب پر جو اللہ نے اپنے رسول پر نازل کی ہے اور ہر اُس کتاب پر جو اس سے پہلے وہ نازل کر چکا ہے جس نے اللہ اور اس کے ملائکہ اور اس کی کتابوں اور اس کے رسولوں اور روز آخرت سے کفر کیا وہ گمراہی میں بھٹک کر بہت دور نکل گیا"
+  },
+  "5:60": {
+   "ar": "قُلۡ هَلۡ أُنَبِّئُكُم بِشَرّٖ مِّن ذَٰلِكَ مَثُوبَةً عِندَ ٱللَّهِۚ مَن لَّعَنَهُ ٱللَّهُ وَغَضِبَ عَلَيۡهِ وَجَعَلَ مِنۡهُمُ ٱلۡقِرَدَةَ وَٱلۡخَنَازِيرَ وَعَبَدَ ٱلطَّـٰغُوتَۚ أُوْلَـٰٓئِكَ شَرّٞ مَّكَانٗا وَأَضَلُّ عَن سَوَآءِ ٱلسَّبِيلِ",
+   "en": "Say, \"Shall I inform you of [what is] worse than that as penalty from Allah? [It is that of] those whom Allah has cursed and with whom He became angry and made of them apes and pigs and slaves of Taghut. Those are worse in position and further astray from the sound way",
+   "ur": "پھر کہو \"کیا میں اُن لوگوں کی نشاندہی کروں جن کا انجام خدا کے ہاں فاسقوں کے انجام سے بھی بدتر ہے؟ وہ جن پر خدا نے لعنت کی، جن پر اُس کا غضب ٹوٹا، جن میں سے بندر اور سور بنائے گئے، جنہوں نے طاغوت کی بندگی کی ان کا درجہ اور بھی زیادہ برا ہے اور وہ سَوَا٫ السّبیل سے بہت زیادہ بھٹکے ہوئے ہیں"
+  },
+  "5:77": {
+   "ar": "قُلۡ يَـٰٓأَهۡلَ ٱلۡكِتَٰبِ لَا تَغۡلُواْ فِي دِينِكُمۡ غَيۡرَ ٱلۡحَقِّ وَلَا تَتَّبِعُوٓاْ أَهۡوَآءَ قَوۡمٖ قَدۡ ضَلُّواْ مِن قَبۡلُ وَأَضَلُّواْ كَثِيرٗا وَضَلُّواْ عَن سَوَآءِ ٱلسَّبِيلِ",
+   "en": "Say, \"O People of the Scripture, do not exceed limits in your religion beyond the truth and do not follow the inclinations of a people who had gone astray before and misled many and have strayed from the soundness of the way",
+   "ur": "کہو، اے اہل کتاب! اپنے دین میں ناحق غلو نہ کرو اور اُ ن لوگوں کے تخیلات کی پیروی نہ کرو جو تم سے پہلے خود گمراہ ہوئے اور بہتوں کو گمراہ کیا، اور \"سَوَا٫ السّبیل\" سے بھٹک گئے"
+  },
+  "6:165": {
+   "ar": "وَهُوَ ٱلَّذِي جَعَلَكُمۡ خَلَـٰٓئِفَ ٱلۡأَرۡضِ وَرَفَعَ بَعۡضَكُمۡ فَوۡقَ بَعۡضٖ دَرَجَٰتٖ لِّيَبۡلُوَكُمۡ فِي مَآ ءَاتَىٰكُمۡۗ إِنَّ رَبَّكَ سَرِيعُ ٱلۡعِقَابِ وَإِنَّهُۥ لَغَفُورٞ رَّحِيمُۢ",
+   "en": "And it is He who has made you successors upon the earth and has raised some of you above others in degrees [of rank] that He may try you through what He has given you. Indeed, your Lord is swift in penalty; but indeed, He is Forgiving and Merciful",
+   "ur": "وہی ہے جس نے تم کو زمین کا خلیفہ بنایا، اور تم میں سے بعض کو بعض کے مقابلہ میں زیادہ بلند درجے دیے، تاکہ جو کچھ تم کو دیا ہے اسی میں تمہاری آزمائش کرے بے شک تمہارا رب سزا دینے میں بھی بہت تیز ہے اور بہت درگزر کرنے اور رحم فرمانے والا بھی ہے"
+  },
+  "7:43": {
+   "ar": "وَنَزَعۡنَا مَا فِي صُدُورِهِم مِّنۡ غِلّٖ تَجۡرِي مِن تَحۡتِهِمُ ٱلۡأَنۡهَٰرُۖ وَقَالُواْ ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِي هَدَىٰنَا لِهَٰذَا وَمَا كُنَّا لِنَهۡتَدِيَ لَوۡلَآ أَنۡ هَدَىٰنَا ٱللَّهُۖ لَقَدۡ جَآءَتۡ رُسُلُ رَبِّنَا بِٱلۡحَقِّۖ وَنُودُوٓاْ أَن تِلۡكُمُ ٱلۡجَنَّةُ أُورِثۡتُمُوهَا بِمَا كُنتُمۡ تَعۡمَلُونَ",
+   "en": "And We will have removed whatever is within their breasts of resentment, [while] flowing beneath them are rivers. And they will say, \"Praise to Allah, who has guided us to this; and we would never have been guided if Allah had not guided us. Certainly the messengers of our Lord had come with the truth.\" And they will be called, \"This is Paradise, which you have been made to inherit for what you used to do",
+   "ur": "ان کے دلوں میں ایک دوسرے کے خلاف جو کچھ کدورت ہوگی اسے ہم نکال دیں گے اُن کے نیچے نہریں بہتی ہونگی، اور وہ کہیں گے کہ \"تعریف خدا ہی کے لیے ہے جس نے ہمیں یہ راستہ دکھایا، ہم خود راہ نہ پا سکتے تھے اگر خدا ہماری رہنمائی نہ کرتا، ہمارے رب کے بھیجے ہوئے رسول واقعی حق ہی لے کر آئے تھے\" اُس وقت ندا آئے گی کہ \"یہ جنت جس کے تم وارث بنائے گئے ہو تمہیں اُن اعمال کے بدلے میں ملی ہے جو تم کرتے رہے تھے"
+  },
+  "7:180": {
+   "ar": "وَلِلَّهِ ٱلۡأَسۡمَآءُ ٱلۡحُسۡنَىٰ فَٱدۡعُوهُ بِهَاۖ وَذَرُواْ ٱلَّذِينَ يُلۡحِدُونَ فِيٓ أَسۡمَـٰٓئِهِۦۚ سَيُجۡزَوۡنَ مَا كَانُواْ يَعۡمَلُونَ",
+   "en": "And to Allah belong the best names, so invoke Him by them. And leave [the company of] those who practice deviation concerning His names. They will be recompensed for what they have been doing",
+   "ur": "اللہ اچھے ناموں کا مستحق ہے، اس کو اچھے ہی ناموں سے پکارو اور اُن لوگوں کو چھوڑ دو جو اس کے نام رکھنے میں راستی سے منحرف ہو جاتے ہیں جو کچھ وہ کرتے رہے ہیں اس کا بدلہ وہ پاکر رہیں گے"
+  },
+  "7:186": {
+   "ar": "مَن يُضۡلِلِ ٱللَّهُ فَلَا هَادِيَ لَهُۥۚ وَيَذَرُهُمۡ فِي طُغۡيَٰنِهِمۡ يَعۡمَهُونَ",
+   "en": "Whoever Allah sends astray - there is no guide for him. And He leaves them in their transgression, wandering blindly",
+   "ur": "جس کو اللہ رہنمائی سے محروم کر دے اُس کے لیے پھر کوئی رہنما نہیں ہے، اور اللہ اِنہیں اِن کی سرکشی ہی میں بھٹکتا ہوا چھوڑے دیتا ہے"
+  },
+  "7:204": {
+   "ar": "وَإِذَا قُرِئَ ٱلۡقُرۡءَانُ فَٱسۡتَمِعُواْ لَهُۥ وَأَنصِتُواْ لَعَلَّكُمۡ تُرۡحَمُونَ",
+   "en": "So when the Qur'an is recited, then listen to it and pay attention that you may receive mercy",
+   "ur": "جب قرآن تمہارے سامنے پڑھا جائے تو اسے توجہ سے سنو اور خاموش رہو، شاید کہ تم پر بھی رحمت ہو جائے"
+  },
+  "10:89": {
+   "ar": "قَالَ قَدۡ أُجِيبَت دَّعۡوَتُكُمَا فَٱسۡتَقِيمَا وَلَا تَتَّبِعَآنِّ سَبِيلَ ٱلَّذِينَ لَا يَعۡلَمُونَ",
+   "en": "[Allah] said, \"Your supplication has been answered.\" So remain on a right course and follow not the way of those who do not know",
+   "ur": "اللہ تعالیٰ نے جواب میں فرمایا “تم دونوں کی دعا قبول کی گئی ثابت قدم رہو اور اُن لوگوں کے طریقے کی ہرگز پیروی نہ کرو جو علم نہیں رکھتے"
+  },
+  "11:41": {
+   "ar": "۞وَقَالَ ٱرۡكَبُواْ فِيهَا بِسۡمِ ٱللَّهِ مَجۡرٜىٰهَا وَمُرۡسَىٰهَآۚ إِنَّ رَبِّي لَغَفُورٞ رَّحِيمٞ",
+   "en": "And [Noah] said, \"Embark therein; in the name of Allah is its course and its anchorage. Indeed, my Lord is Forgiving and Merciful",
+   "ur": "نوحؑ نے کہا \"سوار ہو جاؤ اِس میں، اللہ ہی کے نام سے ہے اس کا چلنا بھی اور اس کا ٹھیرنا بھی، میرا رب بڑا غفور و رحیم ہے"
+  },
+  "11:123": {
+   "ar": "وَلِلَّهِ غَيۡبُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَإِلَيۡهِ يُرۡجَعُ ٱلۡأَمۡرُ كُلُّهُۥ فَٱعۡبُدۡهُ وَتَوَكَّلۡ عَلَيۡهِۚ وَمَا رَبُّكَ بِغَٰفِلٍ عَمَّا تَعۡمَلُونَ",
+   "en": "And to Allah belong the unseen [aspects] of the heavens and the earth and to Him will be returned the matter, all of it, so worship Him and rely upon Him. And your Lord is not unaware of that which you do",
+   "ur": "آسمانوں اور زمین میں جو کچھ چھپا ہوا ہے سب اللہ کے قبضہ قدرت میں ہے اور سارا معاملہ اسی کی طرف رجوع کیا جاتا ہے پس اے نبیؐ، تو اس کی بندگی کر اور اسی پر بھروسا رکھ، جو کچھ تم لوگ کر رہے ہو تیرا رب اس سے بے خبر نہیں ہے"
+  },
+  "13:28": {
+   "ar": "ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ",
+   "en": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured",
+   "ur": "ایسے ہی لوگ ہیں وہ جنہوں نے (اِس نبی کی دعوت کو) مان لیا اور اُن کے دلوں کو اللہ کی یاد سے اطمینان نصیب ہوتا ہے خبردار رہو! اللہ کی یاد ہی وہ چیز ہے جس سے دلوں کو اطمینان نصیب ہوا کرتا ہے"
+  },
+  "14:34": {
+   "ar": "وَءَاتَىٰكُم مِّن كُلِّ مَا سَأَلۡتُمُوهُۚ وَإِن تَعُدُّواْ نِعۡمَتَ ٱللَّهِ لَا تُحۡصُوهَآۗ إِنَّ ٱلۡإِنسَٰنَ لَظَلُومٞ كَفَّارٞ",
+   "en": "And He gave you from all you asked of Him. And if you should count the favor of Allah, you could not enumerate them. Indeed, mankind is [generally] most unjust and ungrateful",
+   "ur": "جس نے وہ سب کچھ تمہیں دیا جو تم نے مانگا اگر تم اللہ کی نعمتوں کا شمار کرنا چاہو تو کر نہیں سکتے حقیقت یہ ہے کہ انسان بڑا ہی بے انصاف اور ناشکرا ہے"
+  },
+  "15:49": {
+   "ar": "۞نَبِّئۡ عِبَادِيٓ أَنِّيٓ أَنَا ٱلۡغَفُورُ ٱلرَّحِيمُ",
+   "en": "[O Muhammad], inform My servants that it is I who am the Forgiving, the Merciful",
+   "ur": "اے نبیؐ، میرے بندوں کو خبر دے دو کہ میں بہت درگزر کرنے والا اور رحیم ہوں"
+  },
+  "15:50": {
+   "ar": "وَأَنَّ عَذَابِي هُوَ ٱلۡعَذَابُ ٱلۡأَلِيمُ",
+   "en": "And that it is My punishment which is the painful punishment",
+   "ur": "مگر اِس کے ساتھ میرا عذاب بھی نہایت دردناک عذاب ہے"
+  },
+  "15:87": {
+   "ar": "وَلَقَدۡ ءَاتَيۡنَٰكَ سَبۡعٗا مِّنَ ٱلۡمَثَانِي وَٱلۡقُرۡءَانَ ٱلۡعَظِيمَ",
+   "en": "And We have certainly given you, [O Muhammad], seven of the often repeated [verses] and the great Qur'an",
+   "ur": "ہم نے تم کو سات ایسی آیتیں دے رکھی ہیں جو بار بار دہرائی جانے کے لائق ہیں، اور تمہیں قرآن عظیم عطا کیا ہے"
+  },
+  "15:97": {
+   "ar": "وَلَقَدۡ نَعۡلَمُ أَنَّكَ يَضِيقُ صَدۡرُكَ بِمَا يَقُولُونَ",
+   "en": "And We already know that your breast is constrained by what they say",
+   "ur": "ہمیں معلوم ہے کہ جو باتیں یہ لوگ تم پر بناتے ہیں ان سے تمہارے دل کو سخت کوفت ہوتی ہے"
+  },
+  "15:98": {
+   "ar": "فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَكُن مِّنَ ٱلسَّـٰجِدِينَ",
+   "en": "So exalt [Allah] with praise of your Lord and be of those who prostrate [to Him]",
+   "ur": "اس کا علاج یہ ہے کہ اپنے رب کی حمد کے ساتھ اس کی تسبیح کرو، اس کی جناب میں سجدہ بجا لاؤ"
+  },
+  "15:99": {
+   "ar": "وَٱعۡبُدۡ رَبَّكَ حَتَّىٰ يَأۡتِيَكَ ٱلۡيَقِينُ",
+   "en": "And worship your Lord until there comes to you the certainty (death)",
+   "ur": "اور اُس آخری گھڑی تک اپنے رب کی بندگی کرتے رہو جس کا آنا یقینی ہے"
+  },
+  "16:98": {
+   "ar": "فَإِذَا قَرَأۡتَ ٱلۡقُرۡءَانَ فَٱسۡتَعِذۡ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ",
+   "en": "So when you recite the Qur'an, [first] seek refuge in Allah from Satan, the expelled [from His mercy]",
+   "ur": "پھر جب تم قرآن پڑھنے لگو تو شیطان رجیم سے خدا کی پناہ مانگ لیا کرو"
+  },
+  "16:121": {
+   "ar": "شَاكِرٗا لِّأَنۡعُمِهِۚ ٱجۡتَبَىٰهُ وَهَدَىٰهُ إِلَىٰ صِرَٰطٖ مُّسۡتَقِيمٖ",
+   "en": "[He was] grateful for His favors. Allah chose him and guided him to a straight path",
+   "ur": "اللہ کی نعمتوں کا شکر ادا کرنے والا تھا اللہ نے اس کو منتخب کر لیا اور سیدھا راستہ دکھایا"
+  },
+  "17:85": {
+   "ar": "وَيَسۡـَٔلُونَكَ عَنِ ٱلرُّوحِۖ قُلِ ٱلرُّوحُ مِنۡ أَمۡرِ رَبِّي وَمَآ أُوتِيتُم مِّنَ ٱلۡعِلۡمِ إِلَّا قَلِيلٗا",
+   "en": "And they ask you, [O Muhammad], about the soul. Say, \"The soul is of the affair of my Lord. And mankind have not been given of knowledge except a little",
+   "ur": "یہ لوگ تم سے روح کے متعلق پوچھتے ہیں کہو \"یہ روح میرے رب کے حکم سے آتی ہے، مگر تم لوگوں نے علم سے کم ہی بہرہ پایا ہے"
+  },
+  "17:110": {
+   "ar": "قُلِ ٱدۡعُواْ ٱللَّهَ أَوِ ٱدۡعُواْ ٱلرَّحۡمَٰنَۖ أَيّٗا مَّا تَدۡعُواْ فَلَهُ ٱلۡأَسۡمَآءُ ٱلۡحُسۡنَىٰۚ وَلَا تَجۡهَرۡ بِصَلَاتِكَ وَلَا تُخَافِتۡ بِهَا وَٱبۡتَغِ بَيۡنَ ذَٰلِكَ سَبِيلٗا",
+   "en": "Say, \"Call upon Allah or call upon the Most Merciful. Whichever [name] you call - to Him belong the best names.\" And do not recite [too] loudly in your prayer or [too] quietly but seek between that an [intermediate] way",
+   "ur": "اے نبیؐ، اِن سے کہو، اللہ کہہ کر پکارو یا رحمان کہہ کر، جس نام سے بھی پکارو اُس کے لیے سب اچھے ہی نام ہیں اور اپنی نماز نہ بہت زیادہ بلند آواز سے پڑھو اور نہ بہت پست آواز سے، ان دونوں کے درمیان اوسط درجے کا لہجہ اختیار کرو"
+  },
+  "18:17": {
+   "ar": "۞وَتَرَى ٱلشَّمۡسَ إِذَا طَلَعَت تَّزَٰوَرُ عَن كَهۡفِهِمۡ ذَاتَ ٱلۡيَمِينِ وَإِذَا غَرَبَت تَّقۡرِضُهُمۡ ذَاتَ ٱلشِّمَالِ وَهُمۡ فِي فَجۡوَةٖ مِّنۡهُۚ ذَٰلِكَ مِنۡ ءَايَٰتِ ٱللَّهِۗ مَن يَهۡدِ ٱللَّهُ فَهُوَ ٱلۡمُهۡتَدِۖ وَمَن يُضۡلِلۡ فَلَن تَجِدَ لَهُۥ وَلِيّٗا مُّرۡشِدٗا",
+   "en": "And [had you been present], you would see the sun when it rose, inclining away from their cave on the right, and when it set, passing away from them on the left, while they were [laying] within an open space thereof. That was from the signs of Allah. He whom Allah guides is the [rightly] guided, but he whom He leaves astray - never will you find for him a protecting guide",
+   "ur": "تم انہیں غار میں دیکھتے تو تمہیں یوں نظر آتا کہ سورج جب نکلتا ہے تو ان کے غار کو چھوڑ کر دائیں جانب چڑھ جاتا ہے اور جب غروب ہوتا ہے تو ان سے بچ کر بائیں جانب اتر جاتا ہے اور وہ ہیں کہ غار کے اندر ایک وسیع جگہ میں پڑے ہیں یہ اللہ کی نشانیوں میں سے ایک ہے جس کو اللہ ہدایت دے وہی ہدایت پانے والا ہے اور جسے اللہ بھٹکا دے اس کے لیے تم کوئی ولی مرشد نہیں پا سکتے"
+  },
+  "19:40": {
+   "ar": "إِنَّا نَحۡنُ نَرِثُ ٱلۡأَرۡضَ وَمَنۡ عَلَيۡهَا وَإِلَيۡنَا يُرۡجَعُونَ",
+   "en": "Indeed, it is We who will inherit the earth and whoever is on it, and to Us they will be returned",
+   "ur": "آخرکار ہم ہی زمین اور اس کی ساری چیزوں کے وارث ہوں گے اور سب ہماری طرف ہی پلٹائے جائیں گے"
+  },
+  "20:5": {
+   "ar": "ٱلرَّحۡمَٰنُ عَلَى ٱلۡعَرۡشِ ٱسۡتَوَىٰ",
+   "en": "The Most Merciful [who is] above the Throne established",
+   "ur": "وہ رحمان (کائنات کے) تخت سلطنت پر جلوہ فرما ہے"
+  },
+  "20:50": {
+   "ar": "قَالَ رَبُّنَا ٱلَّذِيٓ أَعۡطَىٰ كُلَّ شَيۡءٍ خَلۡقَهُۥ ثُمَّ هَدَىٰ",
+   "en": "He said, \"Our Lord is He who gave each thing its form and then guided [it]",
+   "ur": "موسیٰؑ نے جواب دیا \"ہمارا رب وہ ہے جس نے ہر چیز کو اُس کی ساخت بخشی، پھر اس کو راستہ بتایا"
+  },
+  "20:108": {
+   "ar": "يَوۡمَئِذٖ يَتَّبِعُونَ ٱلدَّاعِيَ لَا عِوَجَ لَهُۥۖ وَخَشَعَتِ ٱلۡأَصۡوَاتُ لِلرَّحۡمَٰنِ فَلَا تَسۡمَعُ إِلَّا هَمۡسٗا",
+   "en": "That Day, everyone will follow [the call of] the Caller [with] no deviation therefrom, and [all] voices will be stilled before the Most Merciful, so you will not hear except a whisper [of footsteps]",
+   "ur": "اس روز سب لوگ منادی کی پکار پر سیدھے چلے آئیں گے، کوئی ذرا اکڑ نہ دکھا سکے گا اور آوازیں رحمان کے آگے دب جائیں گی، ایک سرسراہٹ کے سوا تم کچھ نہ سنو گے"
+  },
+  "21:87": {
+   "ar": "وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبٗا فَظَنَّ أَن لَّن نَّقۡدِرَ عَلَيۡهِ فَنَادَىٰ فِي ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّـٰلِمِينَ",
+   "en": "And [mention] the man of the fish, when he went off in anger and thought that We would not decree [anything] upon him. And he called out within the darknesses, \"There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers",
+   "ur": "اور مچھلی والے کو بھی ہم نے نوازا یاد کرو جبکہ وہ بگڑ کر چلا گیا تھا اور سمجھا تھا کہ ہم اس پر گرفت نہ کریں گے آخر کو اُس نے تاریکیوں میں پکارا \"نہیں ہے کوئی خدا مگر تُو، پاک ہے تیری ذات، بے شک میں نے قصور کیا"
+  },
+  "24:25": {
+   "ar": "يَوۡمَئِذٖ يُوَفِّيهِمُ ٱللَّهُ دِينَهُمُ ٱلۡحَقَّ وَيَعۡلَمُونَ أَنَّ ٱللَّهَ هُوَ ٱلۡحَقُّ ٱلۡمُبِينُ",
+   "en": "That Day, Allah will pay them in full their deserved recompense, and they will know that it is Allah who is the perfect in justice",
+   "ur": "اس دن اللہ وہ بدلہ انہیں بھرپور دے گا جس کے وہ مستحق ہیں اور انہیں معلوم ہو جائے گا کہ اللہ ہی حق ہے سچ کو سچ کر دکھانے والا"
+  },
+  "25:60": {
+   "ar": "وَإِذَا قِيلَ لَهُمُ ٱسۡجُدُواْۤ لِلرَّحۡمَٰنِ قَالُواْ وَمَا ٱلرَّحۡمَٰنُ أَنَسۡجُدُ لِمَا تَأۡمُرُنَا وَزَادَهُمۡ نُفُورٗا۩",
+   "en": "And when it is said to them, \"Prostrate to the Most Merciful,\" they say, \"And what is the Most Merciful? Should we prostrate to that which you order us?\" And it increases them in aversion",
+   "ur": "اِن لوگوں سے جب کہا جاتا ہے کہ اس رحمان کو سجدہ کرو تو کہتے ہیں \"رحمان کیا ہوتا ہے؟ کیا بس جسے تو کہہ دے اسی کو ہم سجدہ کرتے پھریں؟\" یہ دعوت ان کی نفرت میں الٹا اور اضافہ کر دیتی ہے"
+  },
+  "26:23": {
+   "ar": "قَالَ فِرۡعَوۡنُ وَمَا رَبُّ ٱلۡعَٰلَمِينَ",
+   "en": "Said Pharaoh, \"And what is the Lord of the worlds",
+   "ur": "فرعون نے کہا \"اور یہ رب العالمین کیا ہوتا ہے؟"
+  },
+  "26:24": {
+   "ar": "قَالَ رَبُّ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَمَا بَيۡنَهُمَآۖ إِن كُنتُم مُّوقِنِينَ",
+   "en": "[Moses] said, \"The Lord of the heavens and earth and that between them, if you should be convinced",
+   "ur": "موسیٰؑ نے جواب دیا \"آسمان اور زمین کا رب، اور اُن سب چیزوں کا رب جو آسمان اور زمین کے درمیان ہیں، اگر تم یقین لانے والے ہو"
+  },
+  "27:30": {
+   "ar": "إِنَّهُۥ مِن سُلَيۡمَٰنَ وَإِنَّهُۥ بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+   "en": "Indeed, it is from Solomon, and indeed, it reads: 'In the name of Allah, the Entirely Merciful, the Especially Merciful",
+   "ur": "وہ سلیمانؑ کی جانب سے ہے اور اللہ رحمٰن و رحیم کے نام سے شروع کیا گیا ہے"
+  },
+  "28:24": {
+   "ar": "فَسَقَىٰ لَهُمَا ثُمَّ تَوَلَّىٰٓ إِلَى ٱلظِّلِّ فَقَالَ رَبِّ إِنِّي لِمَآ أَنزَلۡتَ إِلَيَّ مِنۡ خَيۡرٖ فَقِيرٞ",
+   "en": "So he watered [their flocks] for them; then he went back to the shade and said, \"My Lord, indeed I am, for whatever good You would send down to me, in need",
+   "ur": "یہ سن کو موسیٰؑ نے ان کے جانوروں کو پانی پلا دیا، پھر ایک سائے کی جگہ جا بیٹھا اور بولا \"پروردگار، جو خیر بھی تو مجھ پر نازل کر دے میں اس کا محتاج ہوں"
+  },
+  "28:56": {
+   "ar": "إِنَّكَ لَا تَهۡدِي مَنۡ أَحۡبَبۡتَ وَلَٰكِنَّ ٱللَّهَ يَهۡدِي مَن يَشَآءُۚ وَهُوَ أَعۡلَمُ بِٱلۡمُهۡتَدِينَ",
+   "en": "Indeed, [O Muhammad], you do not guide whom you like, but Allah guides whom He wills. And He is most knowing of the [rightly] guided",
+   "ur": "اے نبیؐ، تم جسے چاہو اسے ہدایت نہیں دے سکتے، مگر اللہ جسے چاہتا ہے ہدایت دیتا ہے اور وہ ان لوگوں کو خوب جانتا ہے جو ہدایت قبول کرنے والے ہیں"
+  },
+  "29:69": {
+   "ar": "وَٱلَّذِينَ جَٰهَدُواْ فِينَا لَنَهۡدِيَنَّهُمۡ سُبُلَنَاۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلۡمُحۡسِنِينَ",
+   "en": "And those who strive for Us - We will surely guide them to Our ways. And indeed, Allah is with the doers of good",
+   "ur": "جو لوگ ہماری خاطر مجاہدہ کریں گے انہیں ہم اپنے راستے دکھائیں گے، اور یقیناً اللہ نیکو کاروں ہی کے ساتھ ہے"
+  },
+  "30:30": {
+   "ar": "فَأَقِمۡ وَجۡهَكَ لِلدِّينِ حَنِيفٗاۚ فِطۡرَتَ ٱللَّهِ ٱلَّتِي فَطَرَ ٱلنَّاسَ عَلَيۡهَاۚ لَا تَبۡدِيلَ لِخَلۡقِ ٱللَّهِۚ ذَٰلِكَ ٱلدِّينُ ٱلۡقَيِّمُ وَلَٰكِنَّ أَكۡثَرَ ٱلنَّاسِ لَا يَعۡلَمُونَ",
+   "en": "So direct your face toward the religion, inclining to truth. [Adhere to] the fitrah of Allah upon which He has created [all] people. No change should there be in the creation of Allah. That is the correct religion, but most of the people do not know",
+   "ur": "پس (اے نبیؐ، اور نبیؐ کے پیروؤں) یک سُو ہو کر اپنا رُخ اِس دین کی سمت میں جما دو، قائم ہو جاؤ اُس فطرت پر جس پر اللہ تعالیٰ نے انسانوں کو پیدا کیا ہے، اللہ کی بنائی ہوئی ساخت بدلی نہیں جا سکتی، یہی بالکل راست اور درست دین ہے، مگر اکثر لوگ جانتے نہیں ہیں"
+  },
+  "32:21": {
+   "ar": "وَلَنُذِيقَنَّهُم مِّنَ ٱلۡعَذَابِ ٱلۡأَدۡنَىٰ دُونَ ٱلۡعَذَابِ ٱلۡأَكۡبَرِ لَعَلَّهُمۡ يَرۡجِعُونَ",
+   "en": "And we will surely let them taste the nearer punishment short of the greater punishment that perhaps they will repent",
+   "ur": "اُس بڑے عذاب سے پہلے ہم اِسی دنیا میں (کسی نہ کسی چھوٹے) عذاب کا مزا اِنہیں چکھاتے رہیں گے، شاید کہ یہ (اپنی باغیانہ روش سے) باز آ جائیں"
+  },
+  "33:43": {
+   "ar": "هُوَ ٱلَّذِي يُصَلِّي عَلَيۡكُمۡ وَمَلَـٰٓئِكَتُهُۥ لِيُخۡرِجَكُم مِّنَ ٱلظُّلُمَٰتِ إِلَى ٱلنُّورِۚ وَكَانَ بِٱلۡمُؤۡمِنِينَ رَحِيمٗا",
+   "en": "It is He who confers blessing upon you, and His angels [ask Him to do so] that He may bring you out from darknesses into the light. And ever is He, to the believers, Merciful",
+   "ur": "وہی ہے جو تم پر رحمت فرماتا ہے اور اس کے ملائکہ تمہارے لیے دعائے رحمت کرتے ہیں تاکہ وہ تمہیں تاریکیوں سے روشنی میں نکال لائے، وہ مومنوں پر بہت مہربان ہے"
+  },
+  "37:53": {
+   "ar": "أَءِذَا مِتۡنَا وَكُنَّا تُرَابٗا وَعِظَٰمًا أَءِنَّا لَمَدِينُونَ",
+   "en": "That when we have died and become dust and bones, we will indeed be recompensed",
+   "ur": "کیا واقعی جب ہم مر چکے ہوں گے اور مٹی ہو جائیں گے اور ہڈیوں کا پنجر بن کر رہ جائیں گے تو ہمیں جزا و سزا دی جائے گی؟"
+  },
+  "38:27": {
+   "ar": "وَمَا خَلَقۡنَا ٱلسَّمَآءَ وَٱلۡأَرۡضَ وَمَا بَيۡنَهُمَا بَٰطِلٗاۚ ذَٰلِكَ ظَنُّ ٱلَّذِينَ كَفَرُواْۚ فَوَيۡلٞ لِّلَّذِينَ كَفَرُواْ مِنَ ٱلنَّارِ",
+   "en": "And We did not create the heaven and the earth and that between them aimlessly. That is the assumption of those who disbelieve, so woe to those who disbelieve from the Fire",
+   "ur": "ہم نے اس آسمان اور زمین کو، اور اس دنیا کو جو ان کے درمیان ہے، فضول پیدا نہیں کر دیا ہے یہ تو اُن لوگوں کا گمان ہے جنہوں نے کفر کیا ہے، اور ایسے کافروں کے لیے بربادی ہے جہنم کی آگ سے"
+  },
+  "40:16": {
+   "ar": "يَوۡمَ هُم بَٰرِزُونَۖ لَا يَخۡفَىٰ عَلَى ٱللَّهِ مِنۡهُمۡ شَيۡءٞۚ لِّمَنِ ٱلۡمُلۡكُ ٱلۡيَوۡمَۖ لِلَّهِ ٱلۡوَٰحِدِ ٱلۡقَهَّارِ",
+   "en": "The Day they come forth nothing concerning them will be concealed from Allah. To whom belongs [all] sovereignty this Day? To Allah, the One, the Prevailing",
+   "ur": "وہ دن جبکہ سب لوگ بے پردہ ہوں گے، اللہ سے ان کی کوئی بات بھی چھپی ہوئی نہ ہو گی (اُس روز پکار کر پوچھا جائے گا) آج بادشاہی کس کی ہے؟ (سارا عالم پکار اٹھے گا) اللہ واحد قہار کی"
+  },
+  "42:52": {
+   "ar": "وَكَذَٰلِكَ أَوۡحَيۡنَآ إِلَيۡكَ رُوحٗا مِّنۡ أَمۡرِنَاۚ مَا كُنتَ تَدۡرِي مَا ٱلۡكِتَٰبُ وَلَا ٱلۡإِيمَٰنُ وَلَٰكِن جَعَلۡنَٰهُ نُورٗا نَّهۡدِي بِهِۦ مَن نَّشَآءُ مِنۡ عِبَادِنَاۚ وَإِنَّكَ لَتَهۡدِيٓ إِلَىٰ صِرَٰطٖ مُّسۡتَقِيمٖ",
+   "en": "And thus We have revealed to you an inspiration of Our command. You did not know what is the Book or [what is] faith, but We have made it a light by which We guide whom We will of Our servants. And indeed, [O Muhammad], you guide to a straight path",
+   "ur": "اور اِسی طرح (اے محمدؐ) ہم نے اپنے حکم سے ایک روح تمہاری طرف وحی کی ہے تمہیں کچھ پتہ نہ تھا کہ کتاب کیا ہوتی ہے اور ایمان کیا ہوتا ہے، مگر اُس روح کو ہم نے ایک روشنی بنا دیا جس سے ہم راہ دکھاتے ہیں اپنے بندوں میں سے جسے چاہتے ہیں یقیناً تم سیدھے راستے کی طرف رہنمائی کر رہے ہو"
+  },
+  "43:84": {
+   "ar": "وَهُوَ ٱلَّذِي فِي ٱلسَّمَآءِ إِلَٰهٞ وَفِي ٱلۡأَرۡضِ إِلَٰهٞۚ وَهُوَ ٱلۡحَكِيمُ ٱلۡعَلِيمُ",
+   "en": "And it is Allah who is [the only] deity in the heaven, and on the earth [the only] deity. And He is the Wise, the Knowing",
+   "ur": "وہی ایک آسمان میں بھی خدا ہے اور زمین میں بھی خدا، اور وہی حکیم و علیم ہے"
+  },
+  "47:17": {
+   "ar": "وَٱلَّذِينَ ٱهۡتَدَوۡاْ زَادَهُمۡ هُدٗى وَءَاتَىٰهُمۡ تَقۡوَىٰهُمۡ",
+   "en": "And those who are guided - He increases them in guidance and gives them their righteousness",
+   "ur": "رہے وہ لوگ جنہوں نے ہدایت پائی ہے، اللہ اُن کو اور زیادہ ہدایت دیتا ہے اور انہیں اُن کے حصے کا تقویٰ عطا فرماتا ہے"
+  },
+  "51:56": {
+   "ar": "وَمَا خَلَقۡتُ ٱلۡجِنَّ وَٱلۡإِنسَ إِلَّا لِيَعۡبُدُونِ",
+   "en": "And I did not create the jinn and mankind except to worship Me",
+   "ur": "میں نے جن اور انسانوں کو اِس کے سوا کسی کام کے لیے پیدا نہیں کیا ہے کہ وہ میری بندگی کریں"
+  },
+  "58:14": {
+   "ar": "۞أَلَمۡ تَرَ إِلَى ٱلَّذِينَ تَوَلَّوۡاْ قَوۡمًا غَضِبَ ٱللَّهُ عَلَيۡهِم مَّا هُم مِّنكُمۡ وَلَا مِنۡهُمۡ وَيَحۡلِفُونَ عَلَى ٱلۡكَذِبِ وَهُمۡ يَعۡلَمُونَ",
+   "en": "Have you not considered those who make allies of a people with whom Allah has become angry? They are neither of you nor of them, and they swear to untruth while they know [they are lying]",
+   "ur": "کیا تم نے دیکھا نہیں اُن لوگوں کو جنہوں نے دوست بنایا ہے ایک ایسے گروہ کو جو اللہ کا مغضوب ہے؟ وہ نہ تمہارے ہیں نہ اُن کے، اور وہ جان بوجھ کر جھوٹی بات پر قسمیں کھاتے ہیں"
+  },
+  "59:22": {
+   "ar": "هُوَ ٱللَّهُ ٱلَّذِي لَآ إِلَٰهَ إِلَّا هُوَۖ عَٰلِمُ ٱلۡغَيۡبِ وَٱلشَّهَٰدَةِۖ هُوَ ٱلرَّحۡمَٰنُ ٱلرَّحِيمُ",
+   "en": "He is Allah, other than whom there is no deity, Knower of the unseen and the witnessed. He is the Entirely Merciful, the Especially Merciful",
+   "ur": "وہ اللہ ہی ہے جس کے سوا کوئی معبود نہیں، غائب اور ظاہر ہر چیز کا جاننے والا، وہی رحمٰن اور رحیم ہے"
+  },
+  "59:23": {
+   "ar": "هُوَ ٱللَّهُ ٱلَّذِي لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡمَلِكُ ٱلۡقُدُّوسُ ٱلسَّلَٰمُ ٱلۡمُؤۡمِنُ ٱلۡمُهَيۡمِنُ ٱلۡعَزِيزُ ٱلۡجَبَّارُ ٱلۡمُتَكَبِّرُۚ سُبۡحَٰنَ ٱللَّهِ عَمَّا يُشۡرِكُونَ",
+   "en": "He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Perfection, the Bestower of Faith, the Overseer, the Exalted in Might, the Compeller, the Superior. Exalted is Allah above whatever they associate with Him",
+   "ur": "وہ اللہ ہی ہے جس کے سوا کوئی معبود نہیں وہ بادشاہ ہے نہایت مقدس، سراسر سلامتی، امن دینے والا، نگہبان، سب پر غالب، اپنا حکم بزور نافذ کرنے والا، اور بڑا ہی ہو کر رہنے والا پاک ہے اللہ اُس شرک سے جو لوگ کر رہے ہیں"
+  },
+  "59:24": {
+   "ar": "هُوَ ٱللَّهُ ٱلۡخَٰلِقُ ٱلۡبَارِئُ ٱلۡمُصَوِّرُۖ لَهُ ٱلۡأَسۡمَآءُ ٱلۡحُسۡنَىٰۚ يُسَبِّحُ لَهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِۖ وَهُوَ ٱلۡعَزِيزُ ٱلۡحَكِيمُ",
+   "en": "He is Allah, the Creator, the Inventor, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Exalted in Might, the Wise",
+   "ur": "وہ اللہ ہی ہے جو تخلیق کا منصوبہ بنانے والا اور اس کو نافذ کرنے والا اور اس کے مطابق صورت گری کرنے والا ہے اس کے لیے بہترین نام ہیں ہر چیز جو آسمانوں اور زمین میں ہے اُس کی تسبیح کر رہی ہے، اور وہ زبردست اور حکیم ہے"
+  },
+  "64:11": {
+   "ar": "مَآ أَصَابَ مِن مُّصِيبَةٍ إِلَّا بِإِذۡنِ ٱللَّهِۗ وَمَن يُؤۡمِنۢ بِٱللَّهِ يَهۡدِ قَلۡبَهُۥۚ وَٱللَّهُ بِكُلِّ شَيۡءٍ عَلِيمٞ",
+   "en": "No disaster strikes except by permission of Allah. And whoever believes in Allah - He will guide his heart. And Allah is Knowing of all things",
+   "ur": "کوئی مصیبت کبھی نہیں آتی مگر اللہ کے اذن ہی سے آتی ہے جو شخص اللہ پر ایمان رکھتا ہو اللہ اس کے دل کو ہدایت بخشتا ہے، اور اللہ کو ہر چیز کا علم ہے"
+  },
+  "67:29": {
+   "ar": "قُلۡ هُوَ ٱلرَّحۡمَٰنُ ءَامَنَّا بِهِۦ وَعَلَيۡهِ تَوَكَّلۡنَاۖ فَسَتَعۡلَمُونَ مَنۡ هُوَ فِي ضَلَٰلٖ مُّبِينٖ",
+   "en": "Say, \"He is the Most Merciful; we have believed in Him, and upon Him we have relied. And you will [come to] know who it is that is in clear error",
+   "ur": "اِن سے کہو، وہ بڑا رحیم ہے، اسی پر ہم ایمان لائے ہیں، اور اُسی پر ہمارا بھروسا ہے، عنقریب تمہیں معلوم ہو جائے گا کہ صریح گمراہی میں پڑا ہوا کون ہے"
+  },
+  "73:9": {
+   "ar": "رَّبُّ ٱلۡمَشۡرِقِ وَٱلۡمَغۡرِبِ لَآ إِلَٰهَ إِلَّا هُوَ فَٱتَّخِذۡهُ وَكِيلٗا",
+   "en": "[He is] the Lord of the East and the West; there is no deity except Him, so take Him as Disposer of [your] affairs",
+   "ur": "وہ مشرق و مغرب کا مالک ہے، اُس کے سوا کوئی خدا نہیں ہے، لہٰذا اُسی کو اپنا وکیل بنا لو"
+  },
+  "78:38": {
+   "ar": "يَوۡمَ يَقُومُ ٱلرُّوحُ وَٱلۡمَلَـٰٓئِكَةُ صَفّٗاۖ لَّا يَتَكَلَّمُونَ إِلَّا مَنۡ أَذِنَ لَهُ ٱلرَّحۡمَٰنُ وَقَالَ صَوَابٗا",
+   "en": "The Day that the Spirit and the angels will stand in rows, they will not speak except for one whom the Most Merciful permits, and he will say what is correct",
+   "ur": "جس روز روح اور ملائکہ صف بستہ کھڑے ہونگے، کوئی نہ بولے گا سوائے اُس کے جسے رحمٰن اجازت دے اور جو ٹھیک بات کہے"
+  },
+  "87:1": {
+   "ar": "سَبِّحِ ٱسۡمَ رَبِّكَ ٱلۡأَعۡلَى",
+   "en": "Exalt the name of your Lord, the Most High",
+   "ur": "(اے نبیؐ) اپنے رب برتر کے نام کی تسبیح کرو"
+  },
+  "87:2": {
+   "ar": "ٱلَّذِي خَلَقَ فَسَوَّىٰ",
+   "en": "Who created and proportioned",
+   "ur": "جس نے پیدا کیا اور تناسب قائم کیا"
+  },
+  "87:3": {
+   "ar": "وَٱلَّذِي قَدَّرَ فَهَدَىٰ",
+   "en": "And who destined and [then] guided",
+   "ur": "جس نے تقدیر بنائی پھر راہ دکھائی"
+  },
+  "90:10": {
+   "ar": "وَهَدَيۡنَٰهُ ٱلنَّجۡدَيۡنِ",
+   "en": "And have shown him the two ways",
+   "ur": "اور دونوں نمایاں راستے اُسے (نہیں) دکھا دیے؟"
+  }
+ }
+}

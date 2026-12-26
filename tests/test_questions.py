@@ -19,6 +19,7 @@ FIX = Path(__file__).parent / "fixtures" / "questions_sample.csv"
 QDIR = Path(__file__).parents[1] / "data" / "questions"
 SYNTHETIC = QDIR / "al-fatihah-synthetic.csv"
 TAFSIR_Q = QDIR / "tafsir-synthetic.csv"
+BAYAN_Q = QDIR / "bayan-synthetic.csv"
 
 
 def test_loads_labelled_rows_and_skips_empty_and_unlabelled():
@@ -65,16 +66,17 @@ def test_pack_labels():
     assert surah_of("Not in library") is None
 
 
-def _sources():
-    with open(TAFSIR_Q, encoding="utf-8-sig", newline="") as f:
+def _sources(path=TAFSIR_Q):
+    with open(path, encoding="utf-8-sig", newline="") as f:
         return [row for row in csv.DictReader(f) if row["Question"].strip()]
 
 
-def test_tafsir_questions_name_a_real_passage():
+@pytest.mark.parametrize("path, at_least", [(TAFSIR_Q, 900), (BAYAN_Q, 500)])
+def test_tafsir_questions_name_a_real_passage(path, at_least):
     """Every tafsir question says which passage answers it: an edition we import (and an ayah
     that edition's passages start at) or a Tafheem piece. A typo here would make it uncheckable."""
-    rows = _sources()
-    assert len(rows) >= 900
+    rows = _sources(path)
+    assert len(rows) >= at_least
     slugs = {e.slug for e in EDITIONS}
     pieces = {"intro"} | {f"fn{i}" for i in range(1, 11)}
     for row in rows:
@@ -91,11 +93,19 @@ def test_tafsir_questions_name_a_real_passage():
     assert langs == {"English", "Urdu", "Roman Urdu", "Arabic"}
 
 
-def test_tafsir_test_set_is_separate_from_training():
-    test = load_questions(QDIR / "tafsir-test.csv")
+@pytest.mark.parametrize("name, at_least", [("tafsir-test.csv", 140), ("bayan-test.csv", 60)])
+def test_tafsir_test_sets_are_separate_from_training(name, at_least):
+    test = load_questions(QDIR / name)
     train = {normalize(q.text) for p in TRAIN_FILES + EXTRA_FILES for q in load_questions(p)}
-    assert len(test) >= 140
+    assert len(test) >= at_least
     assert not [q.text for q in test if normalize(q.text) in train]
+
+
+def test_bayan_questions_all_come_from_bayan_ul_quran():
+    rows = _sources(BAYAN_Q)
+    assert {r["Source"].split("@")[0] for r in rows} == {"tafsir-bayan-ul-quran"}
+    assert {r["Language"] for r in rows} == {"English", "Urdu", "Roman Urdu", "Arabic"}
+    assert all(r["Notes"].startswith("Bayan:") and r["Split"] == "train" for r in rows)
 
 
 def test_only_al_fatihah_is_in_the_question_files():

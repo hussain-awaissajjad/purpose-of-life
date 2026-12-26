@@ -18,6 +18,20 @@ The exact numbers and files for every run are saved automatically in `ml/results
 
 ---
 
+### 2026-12-26: 506 more questions from Bayan ul Quran
+- **Run:** `ml/results/runs/` (two runs per test set: `--skip data/questions/bayan-synthetic.csv`
+  for before, then without it)
+- **Changed:** added `bayan-synthetic.csv` (506 questions, 47 topics, every Bayan passage on
+  Al-Fatihah) and a separate `bayan-test.csv` (63). Training: 1,485 -> 1,991 questions.
+- **Result (Model A, in the app):** Bayan test 79.4% -> 87.3% (top-2 87.3% -> 96.8%; Arabic
+  70% -> 90%, Roman Urdu 82% -> 100%, Urdu and English the same); tafsir test 90.6% -> 93.3%;
+  Set-100 94.9% -> 96.9%; study test 88.9% -> 88.9%.
+- **Meaning:** the new questions help on Bayan topics and do not hurt the other tests. The first
+  version had one topic ("where does the praise part end", labelled ayah 4) that taught "hamd o
+  sana" -> ayah 4 and broke a Set-100 question; dropping it fixed that. Tests are small (63, 98)
+  and written by me, so one question is 1-1.6 points.
+- **Next:** the same for Fi Zilal, Al-Mukhtasar and Al-Muyassar; the laptop run with D.
+
 ### 2026-12-25 (evening): 956 tafsir questions in four languages
 - **Run:** Claude's workspace, Model A, `--extra` (Roman Urdu). "Before" = the 365 round-1 tafsir
   questions; "after" = all 956. Same test files for both.

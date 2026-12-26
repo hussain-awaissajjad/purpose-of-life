@@ -70,6 +70,14 @@ function confBar(confidence) {
 function allDetails(card, data, id, folded) {
   const det = el("div", "det"), lang = langOf(data.question);
   const best = bestPassages(data, det); if (best) card.appendChild(best);
+  const rel = data.agents && data.agents.related || [];
+  if (rel.length) {
+    const all = relatedFor(id).length;
+    const box = relatedSection(rel, lang, pr => openProof(det, id, lang, pr), 0, "Related ayat in the Quran",
+      `Picked by the related-ayat agent from the ${all} ayat the tafsirs quote to explain ${isSurahLabel(id) ? "this surah" : "this ayah"}. Each shows where a tafsir quotes it.`);
+    box.classList.add("agent-rel");
+    card.appendChild(box);
+  }
   if (!folded) { card.appendChild(det); renderDetails(id, det, lang); return; }
   const what = isSurahLabel(id) ? "the surah" : "this ayah";
   const open = el("button", "dbtn", `All tafsirs and hadith for ${what} ▾`); open.type = "button";
@@ -174,6 +182,12 @@ function lessonView(course, lesson, n, lang, rlang, done, update, startOpen) {
     }
     const det = el("div", "det"); det.hidden = true;
     const openDet = () => { det.hidden = false; detBtn.textContent = "Hide the tafsirs and hadith ▴"; };
+    const rel = relatedFor(lesson.target);
+    if (rel.length) {
+      const box = relatedSection(rel, lang, pr => openProof(det, lesson.target, lang, pr, openDet), 2,
+        `Related ayat in the Quran`, `Ayat elsewhere in the Quran that the tafsirs quote to explain ${ayah ? "this ayah" : "the surah"}.`);
+      body.appendChild(box);
+    }
     if (lesson.questions.length && AGENTS) {
       body.appendChild(el("h4", null, `Questions this ${ayah ? "ayah" : "surah"} answers (${lesson.questions.length})`));
       const list = el("div", "qlist");
@@ -241,7 +255,8 @@ function courseView(label, mode, q) {
   const lang = q ? langOf(q) : "en", rlang = q ? readerLang(q) : "en";
   if (!isSurahLabel(mode)) card.appendChild(el("p", "note", `The app grows surah by surah, and Surah ${course.name} is its first complete surah, so the course starts here. More surahs will be added one by one.`));
   const c = course.counts;
-  card.appendChild(el("p", "meta", `${c.lessons} lessons: the introduction, then one lesson for each ayah · ${c.tafsirs} tafsirs · ${c.hadith} hadith · ${c.questions} questions the tafsirs answer`));
+  const nRel = course.lessons.reduce((n, l) => n + relatedFor(l.target).length, 0);
+  card.appendChild(el("p", "meta", `${c.lessons} lessons: the introduction, then one lesson for each ayah · ${c.tafsirs} tafsirs · ${c.hadith} hadith · ${c.questions} questions the tafsirs answer` + (nRel ? ` · ${nRel} related ayat` : "")));
   const done = loadProgress(label);
   const prog = el("div", "progress"); const bar = el("span", "bar"); const fillBar = el("i"); bar.appendChild(fillBar);
   const progText = el("span");
@@ -254,15 +269,105 @@ function courseView(label, mode, q) {
     card.appendChild(chips);
   }
   if (mode === "hadith") card.appendChild(hadithSection(course, lang));
+  if (mode === "related") card.appendChild(relatedCourse(course, lang));
+  if (mode === "namaz") card.appendChild(namazCourse(course, lang));
   card.appendChild(el("h3", null, "Lessons"));
   const firstUndone = course.lessons.findIndex(l => !done.has(l.id));
   course.lessons.forEach((lesson, i) => {
-    const open = mode === "hadith" ? false : (i === Math.max(0, firstUndone) ? (mode === "tafsir" ? "tafsir" : true) : false);
+    const open = (mode === "hadith" || mode === "related" || mode === "namaz") ? false : (i === Math.max(0, firstUndone) ? (mode === "tafsir" ? "tafsir" : true) : false);
     card.appendChild(lessonView(course, lesson, i, lang, rlang, done, update, open));
   });
-  if (mode !== "hadith") card.appendChild(hadithSection(course, lang));
+  if (mode !== "hadith" && mode !== "namaz") card.appendChild(hadithSection(course, lang));
   card.appendChild(el("p", "src", "Everything in this course is pasted from the library: the Qur'an from Tanzil, translations, tafsirs and hadith exactly as stored. Not written by AI."));
   return card;
+}
+
+// The course's "Related ayat" view: for the surah and for each ayah, the ayat elsewhere in the
+// Quran that the tafsirs quote to explain it.
+function relatedCourse(course, lang) {
+  const box = el("div", "related-course");
+  const total = course.lessons.reduce((n, l) => n + relatedFor(l.target).length, 0);
+  box.appendChild(el("h3", null, `Related ayat in the Quran (${total})`));
+  box.appendChild(el("p", "meta", `Ayat from ${new Set(course.lessons.flatMap(l => relatedFor(l.target).map(x => x.surah))).size} other surahs that the tafsirs quote while they explain Surah ${course.name}. Each one shows where a tafsir quotes it.`));
+  course.lessons.forEach(l => {
+    const list = relatedFor(l.target);
+    if (!list.length) return;
+    const sec = el("section", "rel-lesson");
+    sec.appendChild(el("h4", null, l.title));
+    const det = el("div", "det"); det.hidden = true;
+    sec.append(relatedSection(list, lang, pr => openProof(det, l.target, lang, pr), 0, null), det);
+    box.appendChild(sec);
+  });
+  return box;
+}
+
+// ---- Namaz: what the Qur'an, hadith and tafsirs in this app say about the surah in namaz ----
+// The build marks them by the words in each text (src/pol/namaz.py); nothing here is written.
+const NAMAZ_NOTE = "Scholars differ on some points of namaz, such as reciting Al-Fatihah behind the imam, saying Bismillah aloud and saying Amin aloud. Each tafsir below gives its own view, in its own words. This is not a fatwa: for your own namaz, follow a qualified scholar.";
+const namazData = () => (DATA.agents && DATA.agents.namaz) || null;
+function namazRelated() {
+  return ((DATA.related && DATA.related.links) || []).filter(x => (x.topics || []).includes("namaz"));
+}
+function namazCourse(course, lang) {
+  const box = el("div", "namaz-course"), nz = namazData();
+  box.appendChild(el("h3", null, `Surah ${course.name} in namaz`));
+  if (!nz) { box.appendChild(el("p", "note", "Not in this build. On the laptop run: python scripts/build_mobile.py")); return box; }
+  box.appendChild(el("p", "meta", `Al-Fatihah is recited in every rak'ah. Here is what this app's Quran, hadith and ${course.counts.tafsirs} tafsirs say about it in namaz, each pasted from its source.`));
+  box.appendChild(el("p", "note namaz-note", NAMAZ_NOTE));
+  // Ayat about namaz, like Al-A'raf 7:204
+  const rel = namazRelated();
+  if (rel.length) {
+    const det = el("div", "det"); det.hidden = true;
+    box.append(relatedSection(rel, lang, (pr, x) => openProof(det, x.target, lang, pr), rel.length, "Ayat about namaz",
+      "Ayat elsewhere in the Quran that the tafsirs quote about Al-Fatihah in namaz, like Al-A'raf 7:204: when the Quran is recited, listen to it and be silent."), det);
+  }
+  // Hadith about namaz
+  const why = Object.fromEntries(course.hadith.map(h => [h.id, h.why]));
+  const hs = nz.hadith.map(([id]) => id).filter(id => DATA.details.hadith[id]);
+  if (hs.length) {
+    const hh = el("h3", null, "Hadith about namaz"); hh.appendChild(el("small", null, String(hs.length)));
+    box.appendChild(hh);
+    hs.forEach(id => box.appendChild(hadithCard({...DATA.details.hadith[id], why: why[id] || "It is about Al-Fatihah in namaz"}, lang)));
+  }
+  // The tafsirs' sections about namaz, by tafsir
+  const by = new Map();
+  for (const [key, i, s] of nz.study) {
+    const slug = key.split("|")[0];
+    if (!by.has(slug)) by.set(slug, {total: 0, items: []});
+    const g = by.get(slug); g.total += s; g.items.push([key, i]);
+  }
+  const ts = el("h3", null, "What the tafsirs say"); ts.appendChild(el("small", null, `${nz.study.length} sections`));
+  box.append(ts, el("p", "meta", "The sections of each tafsir that speak about namaz: found by the words in them (نماز، رکعت، مقتدی، الصلاة، salah, rak'ah, \"in the prayer\"), not chosen by AI. Tap a tafsir to read them."));
+  [...by.entries()].sort((a, b) => b[1].total - a[1].total).forEach(([slug, g]) => {
+    const m0 = DATA.agents.passages[g.items[0][0]];
+    const wrap = el("div", "nz-tafsir");
+    const label = `${m0.name} (${LANG_LABEL[m0.language] || m0.language}) · ${g.items.length} section${g.items.length > 1 ? "s" : ""}`;
+    const b = el("button", "more", label + " ▾"); b.type = "button";
+    b.setAttribute("aria-expanded", "false");
+    const body = el("div"); body.hidden = true;
+    b.onclick = () => {
+      body.hidden = !body.hidden; b.setAttribute("aria-expanded", String(!body.hidden));
+      b.textContent = label + (body.hidden ? " ▾" : " ▴");
+      if (body.childNodes.length) return;
+      for (const [key, i] of g.items) {
+        const m = DATA.agents.passages[key], [a, z] = m.sections[i];
+        const piece = el("div", "nz-piece");
+        piece.appendChild(el("p", "meta", `${m.name} · ${m.scholar} · on ${m.covers.map(c => "ayah " + c.split(":")[1]).join(", ")}`));
+        piece.appendChild(clipped(DATA.details.passages[key].slice(a, z), m.language));
+        const det = el("div", "det"); det.hidden = true;
+        const open = el("button", "more", "Open in the full tafsir ▸"); open.type = "button";
+        const focus = {agent: "tafsir", source: key, start: a, end: z, covers: m.covers, also: m.also || []};
+        open.onclick = () => {
+          det.hidden = false; renderDetails(targetFor(focus, m.covers[0]), det, lang, focus);
+          (det.querySelector("mark") || det).scrollIntoView({behavior: "smooth", block: "center"});
+        };
+        piece.append(open, det);
+        body.appendChild(piece);
+      }
+    };
+    wrap.append(b, body); box.appendChild(wrap);
+  });
+  return box;
 }
 
 // In the chat, a request to study gets a short reply that opens the course on the Study page.
@@ -286,7 +391,7 @@ function courseInvite(data) {
 }
 
 // ---- The agents' best passages (app/js/pol-agents.js): exact excerpts, nothing written ----
-const AGENT_NAME = {tafheem: "Tafheem agent", tafsir: "Tafsir agent", hadith: "Hadith agent"};
+const AGENT_NAME = {tafheem: "Tafheem agent", tafsir: "Tafsir agent", hadith: "Hadith agent", namaz: "Namaz agent"};
 function aboutText(e) {
   return e.covers.map(c => isSurahLabel(c) ? "the whole surah" : "ayah " + c.slice(1)).join(", ");
 }
@@ -306,7 +411,7 @@ async function requestSummary(data) {
   const sources = bestItems(data).map(e => ({agent: e.agent, source: e.source, section: e.section}));
   try {
     const r = await getJSON(SERVER.url + "/summary", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question: data.question, sources})}, 60000);
+      body: JSON.stringify({question: data.question, sources})}, 200000);  // two models can be tried
     data.summary = {state: "done", ...r};
   } catch (e) { data.summary = {state: "error"}; }
   document.getElementById("sum-" + data.uid)?.replaceWith(summaryBox(data));
@@ -385,7 +490,12 @@ function bestPassages(data, det) {
   const answerLabel = data.surahLabel || (data.ayah && data.ayah.id);
   const box = el("div", "best");
   box.appendChild(el("h3", null, "Best passages for your question"));
-  box.appendChild(el("p", "meta", "Found by the app's agents: one searches Maududi's Tafheem, one the other tafsirs, one the linked hadith."));
+  box.appendChild(el("p", "meta", "Found by the app's agents: one searches Maududi's Tafheem, one the other tafsirs, one the linked hadith." + (ag.namaz ? " Your question is about namaz, so the namaz agent adds the tafsirs' sections about Al-Fatihah in namaz." : "")));
+  if (ag.namaz) {
+    const n = el("p", "note namaz-note", NAMAZ_NOTE + " ");
+    const go = el("a", null, "See everything about namaz"); go.href = `#/study/S${(answerLabel || "S1").replace(/^[SQ]/, "").split(":")[0]}/namaz`;
+    n.appendChild(go); box.appendChild(n);
+  }
   for (const [i, e] of items.entries()) {
     const card = el("div", "bp"); card.id = `bp-${data.uid}-${i + 1}`;
     const head = el("p", "bp-head");
@@ -472,7 +582,40 @@ function hadithCard(h, lang) {
   }
   card.appendChild(el("p", "meta", `Book ${h.book}: ${h.book_name} · hadith ${h.in_book} in that book`));
   draw(h.texts[lang] ? lang : "en");
+  if (h.quoted_by && h.quoted_by.length) card.append(...hadithQuotes(h));
   return card;
+}
+// Where the tafsirs quote this hadith: the passage itself, with the quoted words marked.
+function hadithQuotes(h) {
+  const chips = el("div", "rel-proofs"), slot = el("div");
+  chips.appendChild(el("span", "meta", h.quoted_by.length > 1 ? `Quoted in ${h.quoted_by.length} tafsir passages:` : "Quoted in the tafsir:"));
+  h.quoted_by.forEach(q => {
+    const where = q.covers.map(c => "ayah " + c.split(":")[1]).join(", ");
+    const b = el("button", "chip-btn", `${q.name} (${LANG_LABEL[q.language] || q.language}) · show where`); b.type = "button";
+    b.title = `${q.scholar}: where this tafsir quotes ${h.collection_name} ${h.display_number}`;
+    b.setAttribute("aria-expanded", "false");
+    b.onclick = () => {
+      const open = slot.dataset.p === q.passage;
+      chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-expanded", "false"));
+      slot.replaceChildren(); delete slot.dataset.p;
+      if (open) return;
+      slot.dataset.p = q.passage; b.setAttribute("aria-expanded", "true");
+      const text = (DATA.details.passages || {})[q.passage] || "";
+      let a = Math.max(0, q.start16 - 280), z = Math.min(text.length, q.end16 + 280);
+      if (a > 0) a = Math.min(q.start16, text.indexOf(" ", a) + 1 || q.start16);
+      if (z < text.length) z = Math.max(q.end16, text.lastIndexOf(" ", z));
+      const box = el("div", "hq-ex");
+      box.appendChild(el("p", "meta", `${q.name}, on ${where}`));
+      const tx = el("div", "tx " + dirClass(q.language));
+      tx.append((a > 0 ? "… " : "") + text.slice(a, q.start16), el("mark", null, text.slice(q.start16, q.end16)),
+        text.slice(q.end16, z) + (z < text.length ? " …" : ""));
+      box.append(tx, el("p", "src", "Pasted from the tafsir exactly as stored. The marked words are found letter by letter in this hadith's Arabic."));
+      slot.appendChild(box);
+      box.scrollIntoView({behavior: "smooth", block: "nearest"});
+    };
+    chips.appendChild(b);
+  });
+  return [chips, slot];
 }
 // Tafheem ul Quran: the printed page itself (cut from the scan), so not one word is retyped.
 function figure(img) {
@@ -538,6 +681,78 @@ function detailsFor(id) {
 
 // focus: an excerpt from the agents; its tafsir tab opens with the passage highlighted.
 const tabKey = t => t.kind === "scan" ? null : `${t.slug}|${t.covers[0]}`;
+// ---- Related ayat: other ayat of the Quran a tafsir uses to explain this surah or ayah ----
+// Each link has proof: the tafsir passage that quotes the ayah, word for word.
+function relatedFor(label) {
+  const links = (DATA.related && DATA.related.links) || [];
+  return links.filter(x => x.target === label);
+}
+const surahMeta = n => (DATA.related && DATA.related.surahs[String(n)]) || {name: "Surah " + n, arabic_name: ""};
+const refText = x => `${surahMeta(x.surah).name} ${x.ref}`;
+// A proof as the details expect a focus: the passage and the quote's place in it.
+const proofFocus = p => ({agent: "tafsir", source: p.passage, start: p.start16, end: p.end16, covers: p.covers,
+  also: (AGENTS && AGENTS.meta[p.passage] && AGENTS.meta[p.passage].also) || []});
+
+function relatedCard(x, lang, showProof) {
+  const card = el("div", "rel");
+  const head = el("p", "rel-head");
+  const sm = surahMeta(x.surah);
+  head.append(el("strong", null, refText(x)), el("span", "ar rel-sname", sm.arabic_name));
+  if (sm.meaning) head.appendChild(el("span", "meta", " · " + sm.meaning));
+  card.appendChild(head);
+  let tanzil = true;
+  for (let a = x.first; a <= x.last; a++) {
+    const t = DATA.related.ayat[`${x.surah}:${a}`];
+    if (t.ar_source !== "Tanzil") tanzil = false;
+    const ar = el("div", "ar rel-ar", t.ar); ar.appendChild(el("span", "num", AR(a)));
+    const ur = el("p", "ur", t.ur), en = el("p", "en", (x.first !== x.last ? a + ". " : "") + t.en);
+    card.append(ar, ...(lang === "ur" ? [ur, en] : [en, ur]));
+  }
+  card.appendChild(el("p", "why", "Why it is related: " + x.note));
+  const proofs = el("div", "rel-proofs");
+  proofs.appendChild(el("span", "meta", x.proofs.length > 1 ? `Cited by ${x.proofs.length} tafsirs:` : "Cited by:"));
+  x.proofs.forEach(pr => {
+    const b = el("button", "chip-btn", `${pr.name} (${LANG_LABEL[pr.language] || pr.language}) · show where`); b.type = "button";
+    b.title = `${pr.scholar}: where this tafsir quotes ${refText(x)}`;
+    b.onclick = () => showProof(pr, x);
+    proofs.appendChild(b);
+  });
+  card.appendChild(proofs);
+  card.appendChild(el("p", "src", `Arabic: ${tanzil ? "Tanzil" : "The Noble Qur'an Encyclopedia (quranenc)"}. Urdu: Maulana Maududi. English: Saheeh International.`));
+  return card;
+}
+
+// A titled list of related ayat; the first `first` are shown, the rest behind a button.
+function relatedSection(list, lang, showProof, first, title, sub) {
+  const box = el("div", "related");
+  if (title !== null) {  // null: a bare list, under a heading of the caller's
+    const h = el("h3", null, title || "Related ayat in the Quran"); h.appendChild(el("small", null, `${list.length}`));
+    box.appendChild(h);
+    box.appendChild(el("p", "meta", sub || "Ayat elsewhere in the Quran that the tafsirs quote to explain this. Each one shows where a tafsir quotes it."));
+  }
+  list.forEach((x, i) => {
+    const c = relatedCard(x, lang, showProof);
+    if (first && i >= first) c.hidden = true;
+    box.appendChild(c);
+  });
+  if (first && list.length > first) {
+    const more = el("button", "more", `Show all ${list.length} related ayat ▾`); more.type = "button";
+    more.onclick = () => { box.querySelectorAll(".rel").forEach(c => { c.hidden = false; }); more.remove(); };
+    box.appendChild(more);
+  }
+  return box;
+}
+
+// Show where a tafsir quotes the ayah: its full passage in the details, with the quote marked.
+function openProof(det, label, lang, pr, onOpen) {
+  const f = proofFocus(pr);
+  det.hidden = false;
+  renderDetails(targetFor(f, label), det, lang, f);
+  if (onOpen) onOpen();
+  det.dispatchEvent(new Event("opened"));
+  setTimeout(() => (det.querySelector(".tx mark") || det).scrollIntoView({behavior: "smooth", block: "center"}), 0);
+}
+
 function renderDetails(ayahId, mount, lang, focus) {
   const d = detailsFor(ayahId);
   mount.replaceChildren();
@@ -555,7 +770,7 @@ function renderDetails(ayahId, mount, lang, focus) {
       tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.slug === t.slug));
       if (t.kind === "scan") { pane.replaceChildren(...scanView(t, focus && focus.agent === "tafheem" ? focus.source.split("|")[1] : null)); return; }
       const meta = el("p", "meta", t.scholar + (t.covers.length > 1 ? ` · explains ${coversLabel(t.covers)} together` : ""));
-      if (focus && focus.agent === "tafsir" && tabKey(t) === focus.source) {
+      if (focus && (focus.agent === "tafsir" || focus.agent === "namaz") && tabKey(t) === focus.source) {
         // The whole passage, with the agent's section marked: the reader sees where it sits.
         const tx = el("div", "tx " + dirClass(t.language));
         tx.append(t.text.slice(0, focus.start), el("mark", null, t.text.slice(focus.start, focus.end)), t.text.slice(focus.end));
@@ -578,12 +793,15 @@ function renderDetails(ayahId, mount, lang, focus) {
   mount.appendChild(hh);
   if (!d.hadith.length) {
     mount.appendChild(el("p", "note", d.available.hadith ? "No hadith linked to this ayah yet." : "Hadith not installed. Run: python scripts/import_hadith.py"));
-    return;
+  } else {
+    const ayahLevel = d.hadith.filter(h => h.level === "ayah"), surahLevel = d.hadith.filter(h => h.level === "surah");
+    if (ayahLevel.length) { mount.appendChild(el("p", "sublabel", "About this ayah")); ayahLevel.forEach(h => mount.appendChild(hadithCard(h, lang))); }
+    if (surahLevel.length) { mount.appendChild(el("p", "sublabel", `About Surah ${d.surah.name}`)); surahLevel.forEach(h => mount.appendChild(hadithCard(h, lang))); }
+    mount.appendChild(el("p", "src", "Hadith text pasted from the Hadith API (Bukhari, Muslim, Tirmidhi, Abu Dawud) with its grades. Each link has a checked reason. Not a fatwa."));
   }
-  const ayahLevel = d.hadith.filter(h => h.level === "ayah"), surahLevel = d.hadith.filter(h => h.level === "surah");
-  if (ayahLevel.length) { mount.appendChild(el("p", "sublabel", "About this ayah")); ayahLevel.forEach(h => mount.appendChild(hadithCard(h, lang))); }
-  if (surahLevel.length) { mount.appendChild(el("p", "sublabel", `About Surah ${d.surah.name}`)); surahLevel.forEach(h => mount.appendChild(hadithCard(h, lang))); }
-  mount.appendChild(el("p", "src", "Hadith text pasted from the Hadith API (Bukhari, Muslim, Tirmidhi, Abu Dawud) with its grades. Each link has a checked reason. Not a fatwa."));
+  // Related ayat: here the whole list; "show where" opens the tafsir above at the quote.
+  const rel = relatedFor(ayahId);
+  if (rel.length) mount.appendChild(relatedSection(rel, lang, pr => openProof(mount, ayahId, lang, pr), 3));
 }
 
 // ---- The Ask page: a chat. Questions stay in this page's memory only (never saved or logged) ----
@@ -734,7 +952,7 @@ function renderStudy(rest) {
     const course = DATA.study.surahs[label];
     const back = el("a", "back", "All courses"); back.href = "#/study";
     const modes = el("nav", "segmented"); modes.setAttribute("aria-label", "Course view");
-    for (const [m, t] of [[label, "Lessons"], ["tafsir", "Tafsir"], ["hadith", "Hadith"]]) {
+    for (const [m, t] of [[label, "Lessons"], ["tafsir", "Tafsir"], ["hadith", "Hadith"], ["related", "Related ayat"], ["namaz", "Namaz"]]) {
       const a = el("a", null, t); a.href = `#/study/${label}${m === label ? "" : "/" + m}`;
       if (mode === m) a.setAttribute("aria-current", "page");
       modes.appendChild(a);
@@ -755,7 +973,9 @@ function renderStudy(rest) {
     const go = el("a", "btn", done.size ? "Continue the course" : "Start the course"); go.href = "#/study/" + id;
     const t = el("a", "btn ghost", "Tafsir"); t.href = `#/study/${id}/tafsir`;
     const h = el("a", "btn ghost", "Hadith"); h.href = `#/study/${id}/hadith`;
-    const acts = el("div", "acts"); acts.append(go, t, h);
+    const r = el("a", "btn ghost", "Related ayat"); r.href = `#/study/${id}/related`;
+    const nz = el("a", "btn ghost", "Namaz"); nz.href = `#/study/${id}/namaz`;
+    const acts = el("div", "acts"); acts.append(go, t, h, r, nz);
     tile.append(el("div", "ar tile-ar", c.arabic_name), el("h3", null, `Surah ${c.name}`),
       el("p", "meta", `${c.counts.lessons} lessons, ${c.counts.tafsirs} tafsirs, ${c.counts.hadith} hadith, ${c.counts.questions} questions`),
       prog, acts);
@@ -778,9 +998,24 @@ function renderLibrary() {
   const byColl = {}; hs.forEach(h => { (byColl[h.collection_name] ||= []).push(h.display_number); });
   sec(`Hadith (${hs.length})`, rows(Object.entries(byColl).map(([c, n]) => [c, n.join(", ")])),
     el("p", "meta", "A hadith is linked to an ayah or to the surah only with a checked proof: it quotes the ayah, names the surah, or a tafsir cites it."));
+  const rl = (DATA.related && DATA.related.links) || [];
+  if (rl.length) {
+    const nProofs = rl.reduce((n, x) => n + x.proofs.length, 0);
+    const bySrc = {}; rl.forEach(x => x.proofs.forEach(p => { bySrc[p.name] = (bySrc[p.name] || 0) + 1; }));
+    sec(`Related ayat (${rl.length})`, el("p", "meta", `Ayat from ${Object.keys(DATA.related.surahs).length} other surahs that explain Al-Fatihah or one of its ayat, like Al-Hijr 15:87 on "the seven oft-repeated". A link is kept only when a tafsir in the library quotes or names the ayah while it explains Al-Fatihah: the quote must be word for word in the stored tafsir, and its Arabic must be in that ayah (or the tafsir gives the ayah's number). ${nProofs} such quotes.`),
+      rows(Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${v} related ayat`])),
+      el("p", "meta", "Their Arabic is from Tanzil (as for every ayah), the Urdu by Maulana Maududi and the English by Saheeh International."));
+  }
+  const nz = namazData();
+  if (nz) {
+    sec("Namaz", el("p", "meta", `What the app holds about Al-Fatihah in namaz: ${namazRelated().length} related ayat (like Al-A'raf 7:204), ${nz.hadith.length} hadith and ${nz.study.length} tafsir sections. They are found by the words in each text (نماز، رکعت، مقتدی، الصلاة، salah, rak'ah), not chosen by AI; the Topic column of the related-ayat file can mark more.`),
+      el("p", "meta", NAMAZ_NOTE));
+  }
   const how = el("ol", "how");
   ["The question model chooses the ayah, the whole surah or a study course, or says the app does not have it.",
    "Three agents bring the passages that answer it: one for Maududi's Tafheem, one for the other tafsirs, one for the hadith.",
+   "The related-ayat agent adds ayat from elsewhere in the Quran that the tafsirs quote to explain that ayah or the surah, closest to the question first.",
+   "For a question about namaz, the namaz agent adds the tafsirs' sections about Al-Fatihah in namaz, and the hadith and related ayat about namaz come first.",
    "A checker keeps a passage only if it is exactly the stored text.",
    "Online, an AI model (Gemini or Claude, whichever key the server has) writes a short answer from those passages only. Every sentence links to the passage it comes from, and a checker removes any sentence without a source and any quote of the Qur'an or a hadith."].forEach(t => how.appendChild(el("li", null, t)));
   const w = SERVER && SERVER.writer;
@@ -880,10 +1115,11 @@ async function loadBundle() {
   const ayahById = {}, surahByNo = {};
   for (const s of pack.surahs) { surahByNo[s.number] = s; for (const a of s.ayat) ayahById[a.id] = a; }
   const surahOf = id => { const s = surahByNo[Number(id.slice(1).split(":")[0])]; return s && {number: s.number, name: s.name, arabic_name: s.arabic_name, meaning: s.meaning}; };
-  let agents = null, study = null;
+  let agents = null, study = null, related = null;
   try { agents = await getJSON("data/agents.json", {}, 30000); } catch (e) { /* older bundle: no agents */ }
   try { study = await getJSON("data/study.json", {}, 30000); } catch (e) { /* older bundle: no courses */ }
-  return {pack, details, model, build, ayahById, surahOf, agents, study};
+  try { related = await getJSON("data/related.json", {}, 30000); } catch (e) { /* older bundle: no related ayat */ }
+  return {pack, details, model, build, ayahById, surahOf, agents, study, related};
 }
 
 const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -951,7 +1187,7 @@ async function start() {
   try {
     DATA = await loadBundle();
     MODEL = new POLCore.ModelA(DATA.model);
-    AGENTS = DATA.agents && window.POLAgents ? new POLAgents.Library(DATA.details, DATA.agents, MODEL) : null;
+    AGENTS = DATA.agents && window.POLAgents ? new POLAgents.Library(DATA.details, DATA.agents, MODEL, DATA.related) : null;
   } catch (e) {
     const c = el("div", "card err");
     c.appendChild(el("p", null, "The app data is missing. On the laptop run: python scripts/build_mobile.py"));
