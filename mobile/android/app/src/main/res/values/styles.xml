@@ -13,10 +13,16 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- The app's own look is night (olive, dawn light): light clock and battery icons -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#3A4133</item>
+        <item name="android:navigationBarColor">#13160F</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Android 12 and later draw their own opening screen: the icon on olive night -->
+        <item name="windowSplashScreenBackground">#232820</item>
     </style>
 </resources>

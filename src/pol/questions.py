@@ -71,14 +71,26 @@ def study_cues() -> list[str]:
 
 
 def apply_study_rule(question: str, ranking: list[tuple[str, float]]) -> list[tuple[str, float]]:
-    """Drop the course answers from a ranking when the question has no study word."""
+    """Without a study word the question is a question, not a request to study: the course
+    answers leave the ranking. A course for one surah ("Course:S1") is the model's sign that
+    the question is about that surah as a whole, so its score goes to the whole-surah answer
+    ("S1"); else "Tell me about Surah Al-Fatihah" would fall below the line and get "Not in
+    library". The phone does the same (studyRule in app/js/pol-core.js)."""
     from pol.textnorm import normalize
     if not ranking or not is_course(ranking[0][0]):
         return ranking
     q = normalize(question)
     if any(c in q for c in study_cues()):
         return ranking
-    return [(lab, s) for lab, s in ranking if not is_course(lab)]
+    merged: dict[str, float] = {}
+    for lab, s in ranking:
+        if is_course(lab):
+            m = re.fullmatch(r"Course:(S\d+)", lab)
+            if not m:
+                continue
+            lab = m.group(1)
+        merged[lab] = merged.get(lab, 0.0) + s
+    return sorted(merged.items(), key=lambda x: -x[1])  # ties keep the model's order
 
 
 class QuestionError(Exception):

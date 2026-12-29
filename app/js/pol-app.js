@@ -18,6 +18,78 @@ function ayahBlock(a, big) {
   return frag;
 }
 
+// The frame: Qur'an text inside a ruled border, like a printed Mushaf page. Its reference opens
+// the ayah on the Read page.
+// ---- Art, drawn in code (no photos): the mihrab arch in light, the lattice, an olive sprig ----
+let ART_N = 0;
+const ARCH = "M84,430 V196 C84,124 142,80 200,40 C258,80 316,124 316,196 V430";
+const ARCH_IN = "M104,430 V202 C104,138 152,100 200,66 C248,100 296,138 296,202 V430";
+function archArt(fit = "xMidYMid") {
+  const id = "art" + (++ART_N);
+  return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="${fit} slice" aria-hidden="true"><defs>
+<radialGradient id="${id}g" cx="50%" cy="34%" r="62%"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.3"/><stop offset=".55" style="stop-color:var(--glow);stop-opacity:.07"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
+<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--beam);stop-opacity:.2"/><stop offset=".7" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
+<pattern id="${id}p" width="34" height="34" patternUnits="userSpaceOnUse"><g fill="none" style="stroke:var(--gold)" stroke-width=".6"><rect x="10" y="10" width="14" height="14"/><rect x="10" y="10" width="14" height="14" transform="rotate(45 17 17)"/></g></pattern>
+<clipPath id="${id}c"><path d="${ARCH}"/></clipPath></defs>
+<rect width="400" height="400" fill="url(#${id}b)"/>
+<g clip-path="url(#${id}c)"><rect width="400" height="400" fill="url(#${id}g)"/><rect width="400" height="400" fill="url(#${id}p)" opacity=".22"/></g>
+<path d="${ARCH}" fill="none" style="stroke:var(--gold)" stroke-width="1.3" opacity=".5"/>
+<path d="${ARCH_IN}" fill="none" style="stroke:var(--gold)" stroke-width=".7" opacity=".28"/></svg>`;
+}
+// An olive branch ("a blessed olive tree", An-Nur 24:35): leaves along a curved stem, three olives.
+function oliveSprig() {
+  const id = "ol" + (++ART_N);
+  const P = t => [(1 - t) ** 2 * 262 + 2 * (1 - t) * t * 186 + t * t * 64, (1 - t) ** 2 * 318 + 2 * (1 - t) * t * 178 + t * t * 34];
+  const ang = t => Math.atan2(2 * (1 - t) * (178 - 318) + 2 * t * (34 - 178), 2 * (1 - t) * (186 - 262) + 2 * t * (64 - 186)) * 180 / Math.PI;
+  let leaves = "";
+  [.1, .19, .28, .37, .46, .55, .64, .73, .82, .91].forEach((t, i) => {
+    const [x, y] = P(t), side = i % 2 ? 1 : -1, L = 78 - t * 34, w = L * .17;
+    const a = ang(t) + side * (34 + (i % 3) * 6), back = i % 3 === 1;
+    const blur = i >= 8 ? ` filter="url(#${id}f)"` : "";
+    leaves += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"${blur}><path d="M0 0C${L * .25} ${-w} ${L * .68} ${-w * 1.08} ${L} 0C${L * .68} ${w * 1.08} ${L * .25} ${w} 0 0Z" fill="url(#${id}${back ? "u" : "l"})"/><path d="M2 0H${(L * .9).toFixed(1)}" stroke="#e8edd8" stroke-opacity=".28" stroke-width=".8"/></g>`;
+  });
+  const olive = (t, dx, dy, r) => { const [x, y] = P(t); return `<g transform="translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})"><path d="M0 -4V-${r * 1.6}" stroke="#5d6a45" stroke-width="1.2"/><ellipse rx="${r * .78}" ry="${r}" fill="url(#${id}o)"/><ellipse cx="${-r * .28}" cy="${-r * .38}" rx="${r * .2}" ry="${r * .3}" fill="#fff" opacity=".22"/></g>`; };
+  return `<svg class="sprig" viewBox="0 0 300 340" aria-hidden="true"><defs>
+<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7e8a66"/><stop offset=".6" stop-color="#a7b18c"/><stop offset="1" stop-color="#c5cca9"/></linearGradient>
+<linearGradient id="${id}u" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa38a"/><stop offset="1" stop-color="#d4d8c4"/></linearGradient>
+<radialGradient id="${id}o" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#6d7a48"/><stop offset=".55" stop-color="#3b4524"/><stop offset="1" stop-color="#1e2412"/></radialGradient>
+<filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<path d="M262 318Q186 178 64 34" fill="none" stroke="#6f7b55" stroke-width="2.4" stroke-linecap="round"/>${leaves}${olive(.33, 16, 14, 10)}${olive(.5, -18, 8, 9)}${olive(.42, 10, 26, 8)}</svg>`;
+}
+// A small picture for a list row: the eight-pointed star in light, a different dawn for each.
+function thumbArt(i) {
+  const id = "th" + (++ART_N), hue = [38, 78, 55, 95, 28, 66][i % 6];
+  return `<svg viewBox="0 0 54 54" aria-hidden="true"><defs><radialGradient id="${id}" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="hsl(${hue} 38% 72%)"/><stop offset=".55" stop-color="hsl(${hue + 20} 14% 34%)"/><stop offset="1" stop-color="hsl(${hue + 30} 16% 16%)"/></radialGradient></defs><rect width="54" height="54" fill="url(#${id})"/><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"><rect x="19" y="19" width="16" height="16"/><rect x="19" y="19" width="16" height="16" transform="rotate(45 27 27)"/></g></svg>`;
+}
+
+function ayahFrame(a, label, fit = "xMidYMin") {
+  const f = el("figure", "frame");
+  f.insertAdjacentHTML("afterbegin", archArt(fit));
+  const ar = el("div", "frame-ar", a.arabic); ar.appendChild(el("span", "num", AR(ayahNo(a.id))));
+  const s = DATA.surahOf(a.id);
+  const ref = el("a", "frame-ref", label || `${s ? s.name + " " : ""}${a.id.slice(1)}`);
+  ref.href = `#/read/${a.id.slice(1).replace(":", "/")}`;
+  f.append(ar, ref);
+  return f;
+}
+function surahFrame(s, href, label, tag = "p") {
+  const f = el("figure", "frame surah");
+  f.insertAdjacentHTML("afterbegin", archArt("xMidYMin"));
+  f.append(el("div", "frame-ar", s.arabic_name), el(tag, "frame-sub", `${s.number}. ${s.name}, ${s.meaning}${s.ayat ? `, ${s.ayat} ayat` : ""}`));
+  const ref = el(href ? "a" : "span", "frame-ref", label || `Surah ${s.name}`); if (href) ref.href = href;
+  f.appendChild(ref);
+  return f;
+}
+// The two translations; the reader's language first (Urdu for Urdu and Roman Urdu questions).
+function translations(a, q) {
+  const box = el("div", "tr"), rl = q ? readerLang(q) : "en";
+  const ur = el("p", "ur", a.urdu), en = el("p", "en", a.english);
+  const urFirst = rl === "ur" || rl === "ru";
+  (urFirst ? en : ur).classList.add("second");
+  box.append(...(urFirst ? [ur, en] : [en, ur]));
+  return box;
+}
+
 const isSurahLabel = label => /^S\d+$/.test(label);
 const rowId = label => isSurahLabel(label) ? "s-" + label.slice(1) : "a-" + label.replace(":", "-");
 function highlight(id) {
@@ -28,16 +100,16 @@ function highlight(id) {
 // "Also see" and "Read the surah" open the Read page at that ayah.
 function jumpTo(label) {
   if (isSurahLabel(label)) { location.hash = "#/read/" + label.slice(1); return; }
-  const [s, a] = label.slice(1).split(":"); location.hash = `#/read/${s}/${a}`;
+  const [s, a] = label.slice(1).split(":"); location.hash = `#/read/${s}/${a}`;  // the player
 }
 // "Q1:3" -> "Q1:3"; "S1" -> "Al-Fatihah (whole surah)"
 function labelText(label) {
-  if (!isSurahLabel(label)) return label;
+  if (!isSurahLabel(label)) { const s = DATA.surahOf(label); return s ? `${s.name} ${label.slice(1)}` : label; }
   const s = DATA.surahOf("Q" + label.slice(1) + ":1");
   return s ? `${s.name} (whole surah)` : label;
 }
 function suggestButton(t) {
-  const b = el("button", null, `${labelText(t.label)} (${Math.round(t.score * 100)}%)`); b.type = "button";
+  const b = el("button", null, `${labelText(t.label)}, ${Math.round(t.score * 100)}%`); b.type = "button";
   b.onclick = () => jumpTo(t.label);
   return b;
 }
@@ -49,7 +121,7 @@ function alsoSee(data) {
   const low = data.confidence < LOW_CONFIDENCE;
   const others = data.top.slice(1).filter(t => t.label !== data.not_in_library && !t.label.startsWith("Course:") && t.score >= (low ? 0.05 : 0.15));
   const out = [];
-  if (low) out.push(el("p", "chip off", `Not sure: the model gives this answer only ${Math.round(data.confidence * 100)}%. Check that it answers your question.`));
+  if (low) out.push(el("p", "unsure", `Not sure: the model gives this answer only ${Math.round(data.confidence * 100)}%. Check that it answers your question.`));
   if (others.length) {
     const also = el("p", "also", "Also see: ");
     for (const t of (low ? others : others.slice(0, 1))) also.append(suggestButton(t), " ");
@@ -65,74 +137,165 @@ function confBar(confidence) {
   return conf;
 }
 
-// The agents' best passages, then every tafsir and hadith for the answer.
-// In the chat the full list stays folded until asked for, so the thread stays readable.
-function allDetails(card, data, id, folded) {
-  const det = el("div", "det"), lang = langOf(data.question);
-  const best = bestPassages(data, det); if (best) card.appendChild(best);
-  const rel = data.agents && data.agents.related || [];
-  if (rel.length) {
-    const all = relatedFor(id).length;
-    const box = relatedSection(rel, lang, pr => openProof(det, id, lang, pr), 0, "Related ayat in the Quran",
-      `Picked by the related-ayat agent from the ${all} ayat the tafsirs quote to explain ${isSurahLabel(id) ? "this surah" : "this ayah"}. Each shows where a tafsir quotes it.`);
-    box.classList.add("agent-rel");
+// ---- An answer: the ayah in its frame, the best passage, then tabs; the machinery folded ----
+const ANSWER_TABS = {};  // uid -> the answer's tabs, so a cited number can open the right one
+function tabSet(panes, uid) {
+  const bar = el("div", "ans-tabs"); bar.setAttribute("role", "tablist");
+  const box = el("div", "ans-panes"), btns = {};
+  const show = key => {
+    for (const p of panes) { const on = p.key === key; btns[p.key].setAttribute("aria-selected", String(on)); p.node.hidden = !on; }
+  };
+  panes.forEach((p, i) => {
+    const b = el("button", null, p.label); b.type = "button"; b.setAttribute("role", "tab");
+    b.id = `tab-${uid}-${p.key}`; p.node.id = `pane-${uid}-${p.key}`;
+    b.setAttribute("aria-controls", p.node.id); p.node.setAttribute("aria-labelledby", b.id);
+    if (p.count != null) b.appendChild(el("span", "n", String(p.count)));
+    b.onclick = () => show(p.key);
+    p.node.classList.add("pane"); p.node.dataset.key = p.key; p.node.setAttribute("role", "tabpanel");
+    btns[p.key] = b; bar.appendChild(b); box.appendChild(p.node);
+  });
+  show(panes[0].key);
+  return {bar, box, show};
+}
+const fromLine = e => {
+  const p = el("p", "from"); p.append(el("strong", null, e.name.replace(" · ", ", ")));
+  if (e.scholar) p.append(", " + e.scholar);
+  return p;
+};
+const relKey = x => `${x.surah}:${x.first}-${x.last}`;
+
+function answerBody(card, data, id) {
+  const lang = langOf(data.question), items = bestItems(data), ag = data.agents;
+  const d = detailsFor(id);
+  // The full tafsir view, opened inside the Tafsir tab ("Read the full passage", a cited quote).
+  const det = el("div", "det"); det.hidden = true; det.dataset.parts = "tafsir";
+  let tabs = null;
+  const openFull = e => {
+    tabs && tabs.show("tafsir");
+    det.hidden = false; renderDetails(targetFor(e, id), det, lang, e); det.dispatchEvent(new Event("opened"));
+    (det.querySelector("mark") || det.querySelector(".note-piece.focus") || det).scrollIntoView({behavior: "smooth", block: "center"});
+  };
+  if (ag && ag.namaz) {
+    const n = el("p", "namaz-note", NAMAZ_NOTE + " ");
+    const go = el("a", null, "Everything about namaz"); go.href = `#/study/S${(id || "S1").replace(/^[SQ]/, "").split(":")[0]}/namaz`;
+    n.appendChild(go); card.appendChild(n);
+  }
+  // The best passage: the first tafsir passage the agents found
+  const bestN = items.findIndex(e => e.agent !== "hadith");
+  if (bestN >= 0) {
+    const e = items[bestN];
+    const box = el("section", "best bp"); box.id = `bp-${data.uid}-${bestN + 1}`;
+    box.append(fromLine(e), clipped(e.text, e.language, 7));
+    const open = el("button", "link", "Read it in the full tafsir"); open.type = "button"; open.onclick = () => openFull(e);
+    box.appendChild(open);
     card.appendChild(box);
   }
-  if (!folded) { card.appendChild(det); renderDetails(id, det, lang); return; }
+  // Tafsir: the agents' other passages, then every tafsir of the ayah
+  const tafsirPane = el("div");
+  items.forEach((e, i) => {
+    if (e.agent === "hadith" || i === bestN) return;
+    const it = el("div", "item bp"); it.id = `bp-${data.uid}-${i + 1}`;
+    it.append(fromLine(e), clipped(e.text, e.language, 4));
+    const open = el("button", "link", "Read it in the full tafsir"); open.type = "button"; open.onclick = () => openFull(e);
+    it.appendChild(open); tafsirPane.appendChild(it);
+  });
   const what = isSurahLabel(id) ? "the surah" : "this ayah";
-  const open = el("button", "dbtn", `All tafsirs and hadith for ${what} ▾`); open.type = "button";
-  const setLabel = () => { open.textContent = det.hidden ? `All tafsirs and hadith for ${what} ▾` : "Hide the tafsirs and hadith ▴"; };
-  det.hidden = true;
-  open.onclick = () => {
-    if (det.hidden && !det.childNodes.length) renderDetails(id, det, lang);
-    det.hidden = !det.hidden; setLabel();
+  const allBtn = el("button", "dbtn", `Every tafsir on ${what} (${d.tafsir.length})`); allBtn.type = "button";
+  allBtn.setAttribute("aria-expanded", "false");
+  allBtn.onclick = () => {
+    if (det.hidden) { if (!det.childNodes.length) renderDetails(id, det, lang); det.hidden = false; }
+    else det.hidden = true;
+    allBtn.setAttribute("aria-expanded", String(!det.hidden));
   };
-  det.addEventListener("opened", setLabel);
-  card.append(open, det);
+  det.addEventListener("opened", () => allBtn.setAttribute("aria-expanded", "true"));
+  if (d.tafsir.length) tafsirPane.append(allBtn, det);
+  if (!tafsirPane.querySelector(".item") && d.tafsir.length) { renderDetails(id, det, lang); det.hidden = false; allBtn.setAttribute("aria-expanded", "true"); }
+  // Hadith: the agents' first, then the other hadith linked to the ayah
+  const hadithPane = el("div"), seen = new Set();
+  items.forEach((e, i) => {
+    if (e.agent !== "hadith" || !DATA.details.hadith[e.source]) return;
+    const c = hadithCard({...DATA.details.hadith[e.source], why: e.matched, level: e.level}, lang);
+    c.id = `bp-${data.uid}-${i + 1}`; c.classList.add("bp"); hadithPane.appendChild(c); seen.add(e.source);
+  });
+  d.hadith.forEach(h => { if (!seen.has(h.id)) { hadithPane.appendChild(hadithCard(h, lang)); seen.add(h.id); } });
+  // Related ayat: the agent's picks first
+  const relPane = el("div"), rel = [], rseen = new Set();
+  for (const x of [...((ag && ag.related) || []), ...relatedFor(id)]) if (!rseen.has(relKey(x))) { rseen.add(relKey(x)); rel.push(x); }
+  rel.forEach(x => relPane.appendChild(relatedCard(x, lang, pr => openProof(det, id, lang, pr, () => tabs.show("tafsir")))));
+  const panes = [];
+  if (d.tafsir.length || tafsirPane.childNodes.length) panes.push({key: "tafsir", label: "Tafsir", count: d.tafsir.length, node: tafsirPane});
+  if (seen.size) panes.push({key: "hadith", label: "Hadith", count: seen.size, node: hadithPane});
+  if (rel.length) panes.push({key: "related", label: "Related ayat", count: rel.length, node: relPane});
+  if (!panes.length) return;
+  tabs = tabSet(panes, data.uid); ANSWER_TABS[data.uid] = tabs;
+  card.append(tabs.bar, tabs.box);
+}
+
+// How this answer was found: the model, its confidence, the agents and the sources, one tap away.
+function howFound(data, id) {
+  const box = el("details", "found");
+  box.appendChild(el("summary", null, "How this answer was found"));
+  if (data.confidence != null) box.appendChild(confBar(data.confidence));
+  box.appendChild(el("p", null, modelLine(data)));
+  if (data.course) box.appendChild(el("p", null, "The model read this as a request to study, so the answer is the study course."));
+  else if (!id) box.appendChild(el("p", null, "The model found no ayah in the app that answers this question."));
+  else box.appendChild(el("p", null, isSurahLabel(id)
+    ? "The model chose: a question about the whole surah. Below it are the surah's introduction in each tafsir and the hadith about it."
+    : `The model chose ayah ${id.slice(1)}. It only picks the ayah: every text is pasted from the library.`));
+  const items = bestItems(data);
+  if (items.length) {
+    box.appendChild(el("p", null, "Then the app's agents picked the passages: one searches Maududi's Tafheem, one the other tafsirs, one the linked hadith"
+      + (data.agents.namaz ? ", and the namaz agent adds the tafsirs' sections about Al-Fatihah in namaz" : "") + "."));
+    const ol = el("ol");
+    items.forEach(e => {
+      const li = el("li"); li.append(el("strong", "q-like", e.name));
+      if (e.matched) li.append(e.agent === "hadith" ? `: ${e.matched}` : `, answers questions like «${e.matched}»`);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    box.appendChild(el("p", null, "A checker keeps a passage only if it is exactly the stored text. Nothing here is written by AI."));
+  }
+  const rel = data.agents && data.agents.related || [];
+  if (rel.length) box.appendChild(el("p", null, `Related ayat: picked by the related-ayat agent from the ${relatedFor(id).length} ayat the tafsirs quote to explain ${isSurahLabel(id) ? "this surah" : "this ayah"}.`));
+  if (data.summary && data.summary.state === "done" && data.summary.sentences && data.summary.sentences.length)
+    box.appendChild(el("p", null, `The short answer is written by ${writerName(data.summary.provider)} only from these passages. Each number opens the passage its sentence comes from, and a checker removed anything without a source.`));
+  if (id) box.appendChild(el("p", null, "Sources: Arabic from Tanzil; Urdu by Maulana Maududi; English by Saheeh International; the tafsirs from the Tafsir API; the hadith and their grades from the Hadith API."));
+  return box;
 }
 
 function answerCard(data, inChat) {
-  const card = el("div", "card answer");
+  const card = el("article", "answer glass");
   if (!inChat) card.appendChild(el("p", "q", data.question));
   if (data.surahLabel && data.surah) {
-    // A question about the whole surah: its introduction in the tafsirs and its hadith.
-    const s = data.surah;
-    card.appendChild(el("span", "badge", `Surah ${s.name} · the whole surah · ${data.surahLabel}`));
-    const head = el("div", "surah-ans");
-    head.append(el("div", "ar", s.arabic_name), el("p", "en", `${s.number}. ${s.name} · ${s.meaning} · ${s.ayat} ayat`));
-    const read = el("button", "more", "Read the surah"); read.type = "button";
-    read.onclick = () => jumpTo(data.surahLabel);
-    head.appendChild(read);
-    card.appendChild(head);
+    card.appendChild(surahFrame(data.surah, "#/read/" + data.surah.number, "Read the surah"));
     if (data.summary) card.appendChild(summaryBox(data));
-    card.appendChild(confBar(data.confidence));
+    else { const off = summaryOff(data); if (off) card.appendChild(off); }
     card.append(...alsoSee(data));
-    card.appendChild(el("p", "src", "The model chose: a question about the whole surah. Below are the surah's introduction in each tafsir and the hadith about it, pasted from the library."));
-    card.appendChild(modelChip(data));
-    allDetails(card, data, data.surahLabel, inChat);
+    answerBody(card, data, data.surahLabel);
+    card.appendChild(howFound(data, data.surahLabel));
   } else if (!data.ayah) {
-    card.classList.add("none");
+    const box = el("section", "notice");
     const names = DATA.pack.surahs.map(s => "Surah " + s.name);
-    card.appendChild(el("p", null, names.length === 1
-      ? `Not in our library yet. ${names[0]}, the surah in the app so far, does not answer this question.`
-      : "Not in our library yet. The surahs in the app do not answer this question."));
+    box.appendChild(el("h3", null, "Not in the library yet"));
+    box.appendChild(el("p", null, names.length === 1
+      ? `${names[0]}, the surah in the app so far, does not answer this question.`
+      : "The surahs in the app do not answer this question."));
     const near = (data.top || []).filter(t => t.label !== data.not_in_library && !t.label.startsWith("Course:") && t.score >= 0.1);
     if (near.length) {
-      const p = el("p", "also", "Closest answers (the model is not sure): ");
-      for (const t of near) p.append(suggestButton(t), " ");
-      card.appendChild(p);
+      const p = el("p", "also", "Closest answers, though the model is not sure: ");
+      near.forEach((t, i) => { if (i) p.append(", "); p.append(suggestButton(t)); });
+      box.appendChild(p);
     }
-    card.appendChild(el("p", "note", "More surahs are coming. For questions about your own situation, ask a qualified scholar."));
-    card.appendChild(modelChip(data));
+    box.appendChild(el("p", "meta", "More surahs are coming. For questions about your own situation, ask a qualified scholar."));
+    card.append(box, howFound(data, null));
   } else {
-    card.appendChild(el("span", "badge", `${data.surah.name} · Ayah ${ayahNo(data.ayah.id)} · ${data.ayah.id}`));
-    card.appendChild(ayahBlock(data.ayah, true));
+    card.appendChild(ayahFrame(data.ayah));
+    card.appendChild(translations(data.ayah, data.question));
     if (data.summary) card.appendChild(summaryBox(data));
-    card.appendChild(confBar(data.confidence));
+    else { const off = summaryOff(data); if (off) card.appendChild(off); }
     card.append(...alsoSee(data));
-    card.appendChild(el("p", "src", "The model chose the ayah. The text is pasted from the library: Arabic from Tanzil, Urdu by Maududi, English by Saheeh International."));
-    card.appendChild(modelChip(data));
-    allDetails(card, data, data.ayah.id, inChat);
+    answerBody(card, data, data.ayah.id);
+    card.appendChild(howFound(data, data.ayah.id));
   }
   return card;
 }
@@ -154,9 +317,9 @@ function topicExcerpt(i) {
 function excerptCard(e, lessonTarget, det, lang, openDet) {
   const c = el("div", "bp");
   const head = el("p", "bp-head");
-  head.append(el("span", "agent " + e.agent, e.agent === "tafheem" ? "Tafheem" : "Tafsir"), " ", el("strong", null, e.name), " · " + e.scholar + " · on " + aboutText(e));
-  c.append(head, clipped(e.text, e.language));
-  const open = el("button", "more", "Open in the full tafsir ▸"); open.type = "button";
+  head.append(el("strong", null, e.name), `, ${e.scholar}, on ${aboutText(e)}`);
+  c.append(head, clipped(e.text, e.language, 6));
+  const open = el("button", "link", "Read it in the full tafsir"); open.type = "button";
   open.onclick = () => { openDet(); renderDetails(targetFor(e, lessonTarget), det, lang, e); (det.querySelector("mark") || det.querySelector(".note-piece.focus") || det).scrollIntoView({behavior: "smooth", block: "center"}); };
   c.appendChild(open);
   return c;
@@ -173,7 +336,7 @@ function lessonView(course, lesson, n, lang, rlang, done, update, startOpen) {
   let filled = false;
   const fill = () => {
     filled = true;
-    if (ayah) body.appendChild(ayahBlock(ayah, true));
+    if (ayah) body.append(ayahFrame(ayah), translations(ayah, STUDY_LANG_Q));
     const scan = detailsFor(lesson.target).tafsir.find(t => t.kind === "scan");
     const notes = scan ? (scan.notes || []).filter(x => x.paragraphs) : [];
     if (notes.length) {
@@ -181,7 +344,7 @@ function lessonView(course, lesson, n, lang, rlang, done, update, startOpen) {
       notes.forEach(x => body.appendChild(typedNote(x)));
     }
     const det = el("div", "det"); det.hidden = true;
-    const openDet = () => { det.hidden = false; detBtn.textContent = "Hide the tafsirs and hadith ▴"; };
+    const openDet = () => { det.hidden = false; detBtn.setAttribute("aria-expanded", "true"); };
     const rel = relatedFor(lesson.target);
     if (rel.length) {
       const box = relatedSection(rel, lang, pr => openProof(det, lesson.target, lang, pr, openDet), 2,
@@ -203,16 +366,16 @@ function lessonView(course, lesson, n, lang, rlang, done, update, startOpen) {
         item.append(b, slot); list.appendChild(item);
       });
       if (lesson.questions.length > 8) {
-        const more = el("button", "more", `Show all ${lesson.questions.length} questions ▾`); more.type = "button";
+        const more = el("button", "more", `Show all ${lesson.questions.length} questions`); more.type = "button";
         more.onclick = () => { list.querySelectorAll(".qitem").forEach(x => { x.hidden = false; }); more.remove(); };
         list.appendChild(more);
       }
       body.appendChild(list);
       body.appendChild(el("p", "src", "The questions guide your study. Each answer is the scholar's own words, from the stored text."));
     }
-    const detBtn = el("button", "more", "All tafsirs and hadith for this lesson ▾"); detBtn.type = "button";
+    const detBtn = el("button", "dbtn", "Every tafsir and hadith for this lesson"); detBtn.type = "button"; detBtn.setAttribute("aria-expanded", "false");
     detBtn.onclick = () => {
-      if (!det.hidden) { det.hidden = true; detBtn.textContent = "All tafsirs and hadith for this lesson ▾"; return; }
+      if (!det.hidden) { det.hidden = true; detBtn.setAttribute("aria-expanded", "false"); return; }
       renderDetails(lesson.target, det, lang); openDet();
     };
     const mark = el("button", "mark-done", done.has(lesson.id) ? "Studied ✓ (tap to undo)" : "Mark this lesson as studied"); mark.type = "button";
@@ -233,7 +396,7 @@ function lessonView(course, lesson, n, lang, rlang, done, update, startOpen) {
 }
 
 function hadithSection(course, lang) {
-  const box = el("div", "course-hadith");
+  const box = el("div", "course-hadith glass panel");
   box.appendChild(el("h3", null, `Hadith in this course (${course.hadith.length})`));
   for (const h of course.hadith) {
     const where = h.targets.map(t => isSurahLabel(t) ? "the whole surah" : "ayah " + t.split(":")[1]).join(", ");
@@ -256,7 +419,7 @@ function courseView(label, mode, q) {
   if (!isSurahLabel(mode)) card.appendChild(el("p", "note", `The app grows surah by surah, and Surah ${course.name} is its first complete surah, so the course starts here. More surahs will be added one by one.`));
   const c = course.counts;
   const nRel = course.lessons.reduce((n, l) => n + relatedFor(l.target).length, 0);
-  card.appendChild(el("p", "meta", `${c.lessons} lessons: the introduction, then one lesson for each ayah · ${c.tafsirs} tafsirs · ${c.hadith} hadith · ${c.questions} questions the tafsirs answer` + (nRel ? ` · ${nRel} related ayat` : "")));
+  card.appendChild(el("p", "meta", `${c.lessons} lessons (the introduction, then one for each ayah), ${c.tafsirs} tafsirs, ${c.hadith} hadith, ${c.questions} questions the tafsirs answer` + (nRel ? ` and ${nRel} related ayat.` : ".")));
   const done = loadProgress(label);
   const prog = el("div", "progress"); const bar = el("span", "bar"); const fillBar = el("i"); bar.appendChild(fillBar);
   const progText = el("span");
@@ -265,7 +428,7 @@ function courseView(label, mode, q) {
   if (mode === "tafsir") {
     card.appendChild(el("h3", null, "The tafsirs in this course"));
     const chips = el("div", "tafsir-list");
-    course.tafsirs.forEach(t => chips.appendChild(el("span", "tchip", `${t.name} · ${t.scholar} · ${LANG_LABEL[t.language]}`)));
+    course.tafsirs.forEach(t => chips.appendChild(el("span", "tchip", `${t.name}, ${t.scholar} (${LANG_LABEL[t.language]})`)));
     card.appendChild(chips);
   }
   if (mode === "hadith") card.appendChild(hadithSection(course, lang));
@@ -273,10 +436,12 @@ function courseView(label, mode, q) {
   if (mode === "namaz") card.appendChild(namazCourse(course, lang));
   card.appendChild(el("h3", null, "Lessons"));
   const firstUndone = course.lessons.findIndex(l => !done.has(l.id));
+  const lessons = el("div", "lessons glass");
   course.lessons.forEach((lesson, i) => {
     const open = (mode === "hadith" || mode === "related" || mode === "namaz") ? false : (i === Math.max(0, firstUndone) ? (mode === "tafsir" ? "tafsir" : true) : false);
-    card.appendChild(lessonView(course, lesson, i, lang, rlang, done, update, open));
+    lessons.appendChild(lessonView(course, lesson, i, lang, rlang, done, update, open));
   });
+  card.appendChild(lessons);
   if (mode !== "hadith" && mode !== "namaz") card.appendChild(hadithSection(course, lang));
   card.appendChild(el("p", "src", "Everything in this course is pasted from the library: the Qur'an from Tanzil, translations, tafsirs and hadith exactly as stored. Not written by AI."));
   return card;
@@ -285,7 +450,7 @@ function courseView(label, mode, q) {
 // The course's "Related ayat" view: for the surah and for each ayah, the ayat elsewhere in the
 // Quran that the tafsirs quote to explain it.
 function relatedCourse(course, lang) {
-  const box = el("div", "related-course");
+  const box = el("div", "related-course glass panel");
   const total = course.lessons.reduce((n, l) => n + relatedFor(l.target).length, 0);
   box.appendChild(el("h3", null, `Related ayat in the Quran (${total})`));
   box.appendChild(el("p", "meta", `Ayat from ${new Set(course.lessons.flatMap(l => relatedFor(l.target).map(x => x.surah))).size} other surahs that the tafsirs quote while they explain Surah ${course.name}. Each one shows where a tafsir quotes it.`));
@@ -309,7 +474,7 @@ function namazRelated() {
   return ((DATA.related && DATA.related.links) || []).filter(x => (x.topics || []).includes("namaz"));
 }
 function namazCourse(course, lang) {
-  const box = el("div", "namaz-course"), nz = namazData();
+  const box = el("div", "namaz-course glass panel"), nz = namazData();
   box.appendChild(el("h3", null, `Surah ${course.name} in namaz`));
   if (!nz) { box.appendChild(el("p", "note", "Not in this build. On the laptop run: python scripts/build_mobile.py")); return box; }
   box.appendChild(el("p", "meta", `Al-Fatihah is recited in every rak'ah. Here is what this app's Quran, hadith and ${course.counts.tafsirs} tafsirs say about it in namaz, each pasted from its source.`));
@@ -341,21 +506,20 @@ function namazCourse(course, lang) {
   [...by.entries()].sort((a, b) => b[1].total - a[1].total).forEach(([slug, g]) => {
     const m0 = DATA.agents.passages[g.items[0][0]];
     const wrap = el("div", "nz-tafsir");
-    const label = `${m0.name} (${LANG_LABEL[m0.language] || m0.language}) · ${g.items.length} section${g.items.length > 1 ? "s" : ""}`;
-    const b = el("button", "more", label + " ▾"); b.type = "button";
+    const label = `${m0.name} (${LANG_LABEL[m0.language] || m0.language}), ${g.items.length} section${g.items.length > 1 ? "s" : ""}`;
+    const b = el("button", "more", label); b.type = "button";
     b.setAttribute("aria-expanded", "false");
     const body = el("div"); body.hidden = true;
     b.onclick = () => {
       body.hidden = !body.hidden; b.setAttribute("aria-expanded", String(!body.hidden));
-      b.textContent = label + (body.hidden ? " ▾" : " ▴");
       if (body.childNodes.length) return;
       for (const [key, i] of g.items) {
         const m = DATA.agents.passages[key], [a, z] = m.sections[i];
         const piece = el("div", "nz-piece");
-        piece.appendChild(el("p", "meta", `${m.name} · ${m.scholar} · on ${m.covers.map(c => "ayah " + c.split(":")[1]).join(", ")}`));
+        piece.appendChild(el("p", "from", `${m.name}, ${m.scholar}, on ${m.covers.map(c => "ayah " + c.split(":")[1]).join(", ")}`));
         piece.appendChild(clipped(DATA.details.passages[key].slice(a, z), m.language));
         const det = el("div", "det"); det.hidden = true;
-        const open = el("button", "more", "Open in the full tafsir ▸"); open.type = "button";
+        const open = el("button", "link", "Read it in the full tafsir"); open.type = "button";
         const focus = {agent: "tafsir", source: key, start: a, end: z, covers: m.covers, also: m.also || []};
         open.onclick = () => {
           det.hidden = false; renderDetails(targetFor(focus, m.covers[0]), det, lang, focus);
@@ -375,18 +539,19 @@ function courseInvite(data) {
   const mode = data.answer.slice("Course:".length);
   const label = isSurahLabel(mode) ? mode : "S" + DATA.pack.surahs[0].number;
   const course = DATA.study && DATA.study.surahs[label];
-  const card = el("div", "card answer");
-  card.appendChild(el("span", "badge", `${COURSE_TITLE[mode] || "Study course"} · Surah ${course ? course.name : ""}`));
+  const card = el("article", "answer glass");
   if (course) {
     const c = course.counts;
+    card.appendChild(surahFrame({number: course.number, name: course.name, arabic_name: course.arabic_name, meaning: course.meaning, ayat: course.ayat}, null, COURSE_TITLE[mode] || "Study course"));
     card.appendChild(el("p", null, `This is a request to study, so the answer is a whole course: ${c.lessons} lessons (the introduction, then one for each ayah), ${c.tafsirs} tafsirs, ${c.hadith} hadith and ${c.questions} questions the tafsirs answer.`));
-    if (!isSurahLabel(mode)) card.appendChild(el("p", "note", `The app grows surah by surah, so the course starts with Surah ${course.name}.`));
+    if (!isSurahLabel(mode)) card.appendChild(el("p", "meta", `The app grows surah by surah, so the course starts with Surah ${course.name}.`));
     const go = el("a", "btn", mode === "tafsir" ? "Open the tafsir course" : mode === "hadith" ? "Open the hadith course" : "Open the course");
     go.href = `#/study/${label}${mode === "tafsir" || mode === "hadith" ? "/" + mode : ""}`;
+    go.style.marginTop = "12px";
     go.onclick = () => { STUDY_Q = data.question; };
     card.appendChild(go);
   } else card.appendChild(el("p", "note", "The study course is not in this build. On the laptop run: python scripts/build_mobile.py"));
-  card.appendChild(modelChip(data));
+  card.appendChild(howFound(data, null));
   return card;
 }
 
@@ -406,6 +571,12 @@ const WRITER = {gemini: ["Gemini", "Google"], claude: ["Claude", "Anthropic"]};
 const writerName = p => (WRITER[p || (SERVER && SERVER.writer && SERVER.writer.provider)] || ["an AI model"])[0];
 const writerCompany = p => (WRITER[p || (SERVER && SERVER.writer && SERVER.writer.provider)] || [, "the model's company"])[1];
 const canSummarise = data => writerReady() && !data.course && bestItems(data).length > 0;
+// The laptop answers but cannot write short answers (no key, no package): the answer says why.
+function summaryOff(data) {
+  if (!SERVER || writerReady() || data.course || !bestItems(data).length) return null;
+  const w = SERVER.writer;
+  return el("p", "short-off", "No short answer: " + (w && w.why ? w.why : "this server is older than short answers; restart it with the new files") + ".");
+}
 
 async function requestSummary(data) {
   const sources = bestItems(data).map(e => ({agent: e.agent, source: e.source, section: e.section}));
@@ -413,7 +584,9 @@ async function requestSummary(data) {
     const r = await getJSON(SERVER.url + "/summary", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({question: data.question, sources})}, 200000);  // two models can be tried
     data.summary = {state: "done", ...r};
-  } catch (e) { data.summary = {state: "error"}; }
+  } catch (e) {
+    data.summary = {state: "error", why: e.name === "AbortError" ? "the laptop took too long to answer" : (e.message || "")};
+  }
   document.getElementById("sum-" + data.uid)?.replaceWith(summaryBox(data));
 }
 
@@ -422,13 +595,14 @@ function summaryBox(data) {
   const box = el("section", "short"); box.id = "sum-" + data.uid;
   box.appendChild(el("h3", null, "Short answer"));
   if (s.state === "pending") {
-    box.appendChild(el("p", "typing", `${writerName()} is writing a short answer from the passages below…`));
+    box.appendChild(el("p", "typing", `${writerName()} is writing a short answer from the passages below`));
     return box;
   }
   if (s.state === "error" || !s.sentences.length) {
     box.appendChild(el("p", "note", s.state === "error"
       ? "The short answer could not be written just now. The passages below answer your question."
       : s.note));
+    if (s.state === "error" && s.why) box.appendChild(el("p", "meta", "Why: " + s.why));
     return box;
   }
   const p = el("p", "short-text " + (scriptClass(data.question) || "")); p.dir = "auto";
@@ -444,7 +618,7 @@ function summaryBox(data) {
     p.append(" ");
   }
   box.appendChild(p);
-  box.appendChild(el("p", "src", `Written by ${writerName(s.provider)} only from the passages below. Each number opens the passage the sentence comes from; a checker removed anything without a source.`));
+  box.appendChild(el("p", "src", `Written by ${writerName(s.provider)} from the passages below. Each number opens its passage.`));
   return box;
 }
 
@@ -464,6 +638,7 @@ function markWords(tx, text, quotes) {
 }
 function showSource(data, n, sentence) {
   const card = document.getElementById(`bp-${data.uid}-${n}`); if (!card) return;
+  const pane = card.closest(".pane"); if (pane && ANSWER_TABS[data.uid]) ANSWER_TABS[data.uid].show(pane.dataset.key);
   const e = bestItems(data)[n - 1];
   const tx = card.querySelector(".tx");
   let target = card;
@@ -472,59 +647,13 @@ function showSource(data, n, sentence) {
     if (markWords(tx, e.text, quotes)) {
       if (tx.classList.contains("clip")) {  // open a long passage so the marked words show
         tx.classList.remove("clip");
-        const more = tx.nextElementSibling; if (more && more.classList.contains("more")) more.textContent = "Show less ▴";
+        const more = tx.nextElementSibling; if (more && more.classList.contains("more")) { more.textContent = "Show less"; more.setAttribute("aria-expanded", "true"); }
       }
       target = tx.querySelector("mark.used");
     }
   }
   card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
   target.scrollIntoView({behavior: "smooth", block: "center"});
-}
-
-function bestPassages(data, det) {
-  const ag = data.agents;
-  if (!ag) return null;
-  const items = ag.results.flatMap(r => r.items);
-  if (!items.length) return null;
-  const lang = langOf(data.question);
-  const answerLabel = data.surahLabel || (data.ayah && data.ayah.id);
-  const box = el("div", "best");
-  box.appendChild(el("h3", null, "Best passages for your question"));
-  box.appendChild(el("p", "meta", "Found by the app's agents: one searches Maududi's Tafheem, one the other tafsirs, one the linked hadith." + (ag.namaz ? " Your question is about namaz, so the namaz agent adds the tafsirs' sections about Al-Fatihah in namaz." : "")));
-  if (ag.namaz) {
-    const n = el("p", "note namaz-note", NAMAZ_NOTE + " ");
-    const go = el("a", null, "See everything about namaz"); go.href = `#/study/S${(answerLabel || "S1").replace(/^[SQ]/, "").split(":")[0]}/namaz`;
-    n.appendChild(go); box.appendChild(n);
-  }
-  for (const [i, e] of items.entries()) {
-    const card = el("div", "bp"); card.id = `bp-${data.uid}-${i + 1}`;
-    const head = el("p", "bp-head");
-    head.append(el("span", "num", String(i + 1)), el("span", "agent " + e.agent, AGENT_NAME[e.agent]), " ", el("strong", null, e.name),
-      e.scholar ? " · " + e.scholar : "", " · on " + aboutText(e));
-    card.appendChild(head);
-    if (e.agent === "hadith") {
-      card.appendChild(el("p", "why", "Why it's here: " + e.matched));
-      const slot = el("div"); const b = el("button", "more", "Read the hadith ▾"); b.type = "button";
-      b.onclick = () => {
-        if (slot.childNodes.length) { slot.replaceChildren(); b.textContent = "Read the hadith ▾"; return; }
-        slot.appendChild(hadithCard({...DATA.details.hadith[e.source], why: e.matched, level: e.level}, lang));
-        b.textContent = "Hide ▴";
-      };
-      card.append(b, slot);
-    } else {
-      card.appendChild(clipped(e.text, e.language));
-      if (e.matched) card.appendChild(el("p", "why", "Answers questions like: «" + e.matched + "»"));
-      const open = el("button", "more", "Open in the full tafsir ▸"); open.type = "button";
-      open.onclick = () => {
-        det.hidden = false; renderDetails(targetFor(e, answerLabel), det, lang, e); det.dispatchEvent(new Event("opened"));
-        (det.querySelector("mark") || det.querySelector(".note-piece.focus") || det).scrollIntoView({behavior: "smooth", block: "center"});
-      };
-      card.appendChild(open);
-    }
-    box.appendChild(card);
-  }
-  box.appendChild(el("p", "src", "The agents only point to passages. A checker confirms each one is exactly the stored text; nothing here is written by AI."));
-  return box;
 }
 
 // ---- Tafsir and hadith: every text below is pasted from its source, never written here ----
@@ -542,14 +671,15 @@ function coversLabel(ids) {
   for (const id of ids) { const [s, a] = id.slice(1).split(":"); (by[s] ||= []).push(Number(a)); }
   return Object.entries(by).map(([s, a]) => a.length > 1 ? `${s}:${a[0]}–${a[a.length - 1]}` : `${s}:${a[0]}`).join(" and ");
 }
-function clipped(text, lang) {
+// A long text shows its first lines; "Read more" opens it.
+function clipped(text, lang, lines = 6) {
   const wrap = document.createDocumentFragment();
   const tx = el("div", "tx " + dirClass(lang), text);
   wrap.appendChild(tx);
-  if (text.length > 600) {
-    tx.classList.add("clip");
-    const b = el("button", "more", "Read all ▾"); b.type = "button";
-    b.onclick = () => { const open = tx.classList.toggle("clip"); b.textContent = open ? "Read all ▾" : "Show less ▴"; };
+  if (text.length > lines * (lang === "en" ? 58 : 46)) {
+    tx.classList.add("clip"); tx.style.setProperty("--lines", lines);
+    const b = el("button", "more", "Read more"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+    b.onclick = () => { const shut = tx.classList.toggle("clip"); b.textContent = shut ? "Read more" : "Show less"; b.setAttribute("aria-expanded", String(!shut)); };
     wrap.appendChild(b);
   }
   return wrap;
@@ -568,30 +698,44 @@ function hadithCard(h, lang) {
   const top = el("div", "top");
   top.append(el("span", "ref", `${h.collection_name} ${h.display_number}`), ...gradeChips(h));
   const sw = el("div", "lang"); top.appendChild(sw);
-  card.append(top, el("p", "why", "Why it's here: " + h.why));
+  card.appendChild(top);
+  if (h.why) card.appendChild(el("p", "why", h.why));
   const body = el("div"); card.appendChild(body);
   const draw = l => {
     const text = h.texts[l];
     body.replaceChildren();
     if (!text) { body.appendChild(el("p", "meta", `No ${LANG_NAME[l]} text in the source for this hadith.`)); return; }
-    body.appendChild(clipped(text, l));
-    sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+    body.appendChild(clipped(text, l, 5));
+    sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === l)));
   };
   for (const l of ["en", "ur", "ar"]) {
-    const b = el("button", null, LANG_LABEL[l]); b.type = "button"; b.dataset.l = l; b.onclick = () => draw(l); sw.appendChild(b);
+    const b = el("button", null, LANG_LABEL[l]); b.type = "button"; b.dataset.l = l; b.onclick = () => draw(l);
+    b.setAttribute("aria-label", `Read it in ${LANG_NAME[l]}`); sw.appendChild(b);
   }
-  card.appendChild(el("p", "meta", `Book ${h.book}: ${h.book_name} · hadith ${h.in_book} in that book`));
+  card.appendChild(el("p", "meta", `Book ${h.book}: ${h.book_name}, hadith ${h.in_book} in that book`));
   draw(h.texts[lang] ? lang : "en");
-  if (h.quoted_by && h.quoted_by.length) card.append(...hadithQuotes(h));
+  const acts = el("div", "hd-acts");
+  if (h.quoted_by && h.quoted_by.length) {
+    const [chips, slot] = hadithQuotes(h);
+    const fold = el("div", "quotes"); fold.hidden = true; fold.append(chips, slot);
+    const b = el("button", "more", h.quoted_by.length > 1 ? `Quoted in ${h.quoted_by.length} tafsir passages` : "Quoted in the tafsir"); b.type = "button";
+    b.setAttribute("aria-expanded", "false");
+    b.onclick = () => { fold.hidden = !fold.hidden; b.setAttribute("aria-expanded", String(!fold.hidden)); };
+    acts.appendChild(b);
+    if (!h.noCheck) { const c = el("a", "check-link", "Check in the 9 books"); c.href = "#/check/" + encodeURIComponent(`${h.collection_name} ${h.display_number}`); acts.appendChild(c); }
+    card.append(acts, fold);
+  } else if (!h.noCheck) {
+    const c = el("a", "check-link", "Check in the 9 books"); c.href = "#/check/" + encodeURIComponent(`${h.collection_name} ${h.display_number}`);
+    acts.appendChild(c); card.appendChild(acts);
+  }
   return card;
 }
 // Where the tafsirs quote this hadith: the passage itself, with the quoted words marked.
 function hadithQuotes(h) {
   const chips = el("div", "rel-proofs"), slot = el("div");
-  chips.appendChild(el("span", "meta", h.quoted_by.length > 1 ? `Quoted in ${h.quoted_by.length} tafsir passages:` : "Quoted in the tafsir:"));
   h.quoted_by.forEach(q => {
     const where = q.covers.map(c => "ayah " + c.split(":")[1]).join(", ");
-    const b = el("button", "chip-btn", `${q.name} (${LANG_LABEL[q.language] || q.language}) · show where`); b.type = "button";
+    const b = el("button", "chip-btn", `${q.name} (${LANG_LABEL[q.language] || q.language})`); b.type = "button";
     b.title = `${q.scholar}: where this tafsir quotes ${h.collection_name} ${h.display_number}`;
     b.setAttribute("aria-expanded", "false");
     b.onclick = () => {
@@ -609,7 +753,7 @@ function hadithQuotes(h) {
       const tx = el("div", "tx " + dirClass(q.language));
       tx.append((a > 0 ? "… " : "") + text.slice(a, q.start16), el("mark", null, text.slice(q.start16, q.end16)),
         text.slice(q.end16, z) + (z < text.length ? " …" : ""));
-      box.append(tx, el("p", "src", "Pasted from the tafsir exactly as stored. The marked words are found letter by letter in this hadith's Arabic."));
+      box.append(tx, el("p", "src", "The marked words are found letter by letter in this hadith's Arabic."));
       slot.appendChild(box);
       box.scrollIntoView({behavior: "smooth", block: "nearest"});
     };
@@ -627,38 +771,45 @@ function figure(img) {
   return f;
 }
 function pageToggle(images, label) {
-  const box = el("div"); const b = el("button", "more", label + " ▾"); b.type = "button";
+  const box = el("div"); const b = el("button", "more", label); b.type = "button"; b.setAttribute("aria-expanded", "false");
   b.onclick = () => {
-    if (box.childNodes.length) { box.replaceChildren(); b.textContent = label + " ▾"; }
-    else { images.forEach(img => box.appendChild(figure(img))); b.textContent = "Hide the page ▴"; }
+    if (box.childNodes.length) { box.replaceChildren(); b.textContent = label; b.setAttribute("aria-expanded", "false"); }
+    else { images.forEach(img => box.appendChild(figure(img))); b.textContent = "Hide the page"; b.setAttribute("aria-expanded", "true"); }
   };
   return [b, box];
 }
 function typedNote(n) {
   // Text typed from the printed page; the page itself is one tap away to compare.
   const wrap = el("div", "note-piece");
-  const head = el("p", "meta", `${n.label} · page ${n.pages}`);
-  if (n.on && String(n.part || "").startsWith("fn")) { head.append(" · on "); head.appendChild(el("span", "ur-inline", "«" + n.on + "»")); }
+  const head = el("p", "meta", `${n.label}, page ${n.pages}`);
+  if (n.on && String(n.part || "").startsWith("fn")) { head.append(", on "); head.appendChild(el("span", "ur-inline", "«" + n.on + "»")); }
   wrap.appendChild(head);
-  n.paragraphs.forEach(par => wrap.appendChild(el("p", "tx ur", par)));
-  wrap.appendChild(el("p", "chip " + (n.checked ? "on" : "off"),
-    n.checked ? `Checked against the book by ${n.checked}` : "Typed from the book, not checked yet: compare with the page"));
+  wrap.appendChild(clipped(n.paragraphs.join("\n\n"), "ur", 8));
+  wrap.appendChild(el("p", "ok-line" + (n.checked ? "" : " not"),
+    n.checked ? `Checked against the printed book by ${n.checked}` : "Typed from the book, not checked yet: compare with the page"));
   wrap.append(...pageToggle(n.images, "Show the printed page"));
   return wrap;
 }
 function scanView(t, focusPart) {
   const out = [el("p", "meta", t.scholar)];
   const typed = (t.notes || []).filter(n => n.paragraphs);
-  if (typed.length) typed.forEach(n => { const w = typedNote(n); if (n.part === focusPart) w.classList.add("focus"); out.push(w); });
+  if (typed.length) typed.forEach(n => {
+    const w = typedNote(n);
+    if (n.part === focusPart) {  // the note the agent found: shown whole
+      w.classList.add("focus"); w.querySelector(".tx.clip")?.classList.remove("clip");
+      const b = w.querySelector(".tx + .more"); if (b) { b.textContent = "Show less"; b.setAttribute("aria-expanded", "true"); }
+    }
+    out.push(w);
+  });
   else if (t.images.length) { out.push(el("p", "meta", "Scanned page of the printed book (tap to enlarge)")); t.images.forEach(img => out.push(figure(img))); }
   else out.push(el("p", "note", "No footnote on this ayah in Tafheem ul Quran."));
   const intro = t.intro_note;
   if (intro) {
     const box = el("div");
-    const b = el("button", "more", "Maududi's introduction to the surah ▾"); b.type = "button";
+    const b = el("button", "more", "Maududi's introduction to the surah"); b.type = "button"; b.setAttribute("aria-expanded", "false");
     b.onclick = () => {
-      if (box.childNodes.length) { box.replaceChildren(); b.textContent = "Maududi's introduction to the surah ▾"; return; }
-      b.textContent = "Hide introduction ▴";
+      if (box.childNodes.length) { box.replaceChildren(); b.textContent = "Maududi's introduction to the surah"; b.setAttribute("aria-expanded", "false"); return; }
+      b.textContent = "Hide the introduction"; b.setAttribute("aria-expanded", "true");
       if (intro.paragraphs) box.appendChild(typedNote(intro));
       else intro.images.forEach(img => box.appendChild(figure(img)));
     };
@@ -698,27 +849,25 @@ function relatedCard(x, lang, showProof) {
   const head = el("p", "rel-head");
   const sm = surahMeta(x.surah);
   head.append(el("strong", null, refText(x)), el("span", "ar rel-sname", sm.arabic_name));
-  if (sm.meaning) head.appendChild(el("span", "meta", " · " + sm.meaning));
+  if (sm.meaning) head.appendChild(el("span", null, sm.meaning));
   card.appendChild(head);
-  let tanzil = true;
   for (let a = x.first; a <= x.last; a++) {
     const t = DATA.related.ayat[`${x.surah}:${a}`];
-    if (t.ar_source !== "Tanzil") tanzil = false;
     const ar = el("div", "ar rel-ar", t.ar); ar.appendChild(el("span", "num", AR(a)));
-    const ur = el("p", "ur", t.ur), en = el("p", "en", (x.first !== x.last ? a + ". " : "") + t.en);
-    card.append(ar, ...(lang === "ur" ? [ur, en] : [en, ur]));
+    card.append(ar, lang === "ur" ? el("p", "ur", t.ur) : el("p", "en", (x.first !== x.last ? a + ". " : "") + t.en));
   }
-  card.appendChild(el("p", "why", "Why it is related: " + x.note));
-  const proofs = el("div", "rel-proofs");
-  proofs.appendChild(el("span", "meta", x.proofs.length > 1 ? `Cited by ${x.proofs.length} tafsirs:` : "Cited by:"));
+  card.appendChild(el("p", "why", x.note));
+  const proofs = el("div", "rel-proofs"); proofs.hidden = true;
   x.proofs.forEach(pr => {
-    const b = el("button", "chip-btn", `${pr.name} (${LANG_LABEL[pr.language] || pr.language}) · show where`); b.type = "button";
+    const b = el("button", "chip-btn", `${pr.name} (${LANG_LABEL[pr.language] || pr.language})`); b.type = "button";
     b.title = `${pr.scholar}: where this tafsir quotes ${refText(x)}`;
     b.onclick = () => showProof(pr, x);
     proofs.appendChild(b);
   });
-  card.appendChild(proofs);
-  card.appendChild(el("p", "src", `Arabic: ${tanzil ? "Tanzil" : "The Noble Qur'an Encyclopedia (quranenc)"}. Urdu: Maulana Maududi. English: Saheeh International.`));
+  const t = el("button", "more", x.proofs.length > 1 ? `Where ${x.proofs.length} tafsirs quote it` : "Where the tafsir quotes it"); t.type = "button";
+  t.setAttribute("aria-expanded", "false");
+  t.onclick = () => { proofs.hidden = !proofs.hidden; t.setAttribute("aria-expanded", String(!proofs.hidden)); };
+  card.append(t, proofs);
   return card;
 }
 
@@ -736,7 +885,7 @@ function relatedSection(list, lang, showProof, first, title, sub) {
     box.appendChild(c);
   });
   if (first && list.length > first) {
-    const more = el("button", "more", `Show all ${list.length} related ayat ▾`); more.type = "button";
+    const more = el("button", "more", `Show all ${list.length} related ayat`); more.type = "button";
     more.onclick = () => { box.querySelectorAll(".rel").forEach(c => { c.hidden = false; }); more.remove(); };
     box.appendChild(more);
   }
@@ -755,9 +904,17 @@ function openProof(det, label, lang, pr, onOpen) {
 
 function renderDetails(ayahId, mount, lang, focus) {
   const d = detailsFor(ayahId);
+  const parts = (mount.dataset.parts || "tafsir,hadith,related").split(",");
   mount.replaceChildren();
-  if (focus) mount.appendChild(el("p", "sublabel", `Tafsir and hadith of ${isSurahLabel(ayahId) ? labelText(ayahId) : "ayah " + ayahId}`));
-  // Tafsir
+  if (focus && parts.length > 1) mount.appendChild(el("p", "sublabel", `Tafsir and hadith of ${isSurahLabel(ayahId) ? labelText(ayahId) : "ayah " + ayahId}`));
+  if (parts.includes("tafsir")) renderTafsirs(d, mount, lang, focus);
+  if (parts.includes("hadith")) renderHadithList(d, mount, lang);
+  if (parts.includes("related")) {
+    const rel = relatedFor(ayahId);
+    if (rel.length) mount.appendChild(relatedSection(rel, lang, pr => openProof(mount._proofMount || mount, ayahId, lang, pr, mount._onProof), 3));
+  }
+}
+function renderTafsirs(d, mount, lang, focus) {
   const th = el("h3", null, d.surahQ ? "Tafsir: introduction to the surah" : "Tafsir"); th.appendChild(el("small", null, `${d.tafsir.length} scholars`));
   mount.appendChild(th);
   if (d.surahQ && d.tafsir.length) mount.appendChild(el("p", "meta", "Each tafsir's opening passage on this surah, where it introduces the surah or explains it as a whole."));
@@ -769,7 +926,7 @@ function renderDetails(ayahId, mount, lang, focus) {
     const pick = t => {
       tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.slug === t.slug));
       if (t.kind === "scan") { pane.replaceChildren(...scanView(t, focus && focus.agent === "tafheem" ? focus.source.split("|")[1] : null)); return; }
-      const meta = el("p", "meta", t.scholar + (t.covers.length > 1 ? ` · explains ${coversLabel(t.covers)} together` : ""));
+      const meta = el("p", "meta", t.scholar + (t.covers.length > 1 ? `, who explains ${coversLabel(t.covers)} together` : ""));
       if (focus && (focus.agent === "tafsir" || focus.agent === "namaz") && tabKey(t) === focus.source) {
         // The whole passage, with the agent's section marked: the reader sees where it sits.
         const tx = el("div", "tx " + dirClass(t.language));
@@ -780,7 +937,7 @@ function renderDetails(ayahId, mount, lang, focus) {
       pane.replaceChildren(meta, clipped(t.text, t.language));
     };
     for (const t of d.tafsir) {
-      const b = el("button", null, `${t.name} · ${LANG_LABEL[t.language]}`); b.type = "button"; b.dataset.slug = t.slug;
+      const b = el("button", null, `${t.name} (${LANG_LABEL[t.language]})`); b.type = "button"; b.dataset.slug = t.slug;
       b.setAttribute("role", "tab"); b.onclick = () => pick(t); tabs.appendChild(b);
     }
     const wanted = focus && d.tafsir.find(t => focus.agent === "tafheem" ? t.kind === "scan" : tabKey(t) === focus.source);
@@ -788,7 +945,8 @@ function renderDetails(ayahId, mount, lang, focus) {
     if (!d.available.tafsir) mount.appendChild(el("p", "chip off", "Only Tafheem ul Quran is in this build. The other 8 tafsirs (Ibn Kathir, Maarif-ul-Quran, Bayan ul Quran, Fi Zilal and more) are not installed: on the laptop run python scripts/import_tafsir.py, then python scripts/build_mobile.py"));
     mount.appendChild(el("p", "src", "Typed tafsir texts are pasted from the Tafsir API (quran.com and Quranic Universal Library data). Not written by AI."));
   }
-  // Hadith
+}
+function renderHadithList(d, mount, lang) {
   const hh = el("h3", null, "Hadith"); hh.appendChild(el("small", null, `${d.hadith.length} linked`));
   mount.appendChild(hh);
   if (!d.hadith.length) {
@@ -799,14 +957,11 @@ function renderDetails(ayahId, mount, lang, focus) {
     if (surahLevel.length) { mount.appendChild(el("p", "sublabel", `About Surah ${d.surah.name}`)); surahLevel.forEach(h => mount.appendChild(hadithCard(h, lang))); }
     mount.appendChild(el("p", "src", "Hadith text pasted from the Hadith API (Bukhari, Muslim, Tirmidhi, Abu Dawud) with its grades. Each link has a checked reason. Not a fatwa."));
   }
-  // Related ayat: here the whole list; "show where" opens the tafsir above at the quote.
-  const rel = relatedFor(ayahId);
-  if (rel.length) mount.appendChild(relatedSection(rel, lang, pr => openProof(mount, ayahId, lang, pr), 3));
 }
 
 // ---- The Ask page: a chat. Questions stay in this page's memory only (never saved or logged) ----
 const CHAT = [];
-let BUSY = false, PENDING_Q = null, STUDY_Q = null, ANSWER_UID = 0;
+let BUSY = false, PENDING_Q = null, STUDY_Q = null, STUDY_LANG_Q = null, ANSWER_UID = 0;
 const EXAMPLES = ["Rahman ke baad Raheem kyun?", "Why is ayah 7 needed after ayah 6?", "سورۃ الفاتحہ کو ام القرآن کیوں کہتے ہیں؟", "ما معنى آمين؟", "I want to study Surah Al-Fatihah"];
 
 async function answerFor(q) {
@@ -847,9 +1002,9 @@ function chatWelcome() {
   w.append(el("h2", null, "Ask about Surah Al-Fatihah"),
     el("p", null, welcomeText()));
   w.lastChild.id = "welcome-text";
+  const net = el("p", "net"); net.id = "net"; w.appendChild(net);
   const note = el("p", "note", "Not a fatwa service: for your own situation, ask a qualified scholar. Questions are not saved.");
-  const ex = el("div", "examples");
-  for (const t of EXAMPLES) { const b = el("button", scriptClass(t), t); b.type = "button"; b.dir = "auto"; b.onclick = () => ask(t); ex.appendChild(b); }
+  const ex = questionRows(); ex.classList.add("examples");
   w.append(ex, note);
   return w;
 }
@@ -895,52 +1050,132 @@ function renderAsk() {
   form.append(ta, go);
   wrap.append(thread, form);
   VIEW.appendChild(wrap);
+  showStatus();
   if (PENDING_Q) { const q = PENDING_Q; PENDING_Q = null; setTimeout(() => ask(q), 0); }
   else if (CHAT.length) thread.lastElementChild?.scrollIntoView({block: "end"});
   else ta.focus({preventScroll: true});
 }
 
-// ---- The Read page: the surahs, then one surah ayah by ayah ----
+// ---- The Read page: an ayah player (one ayah at a time), the whole surah, and a tafsir sheet ----
+let PLAYER = null, SHEET = null;
+function closeSheet() {
+  if (!SHEET) return;
+  const {sheet, scrim, esc, back} = SHEET; SHEET = null;
+  sheet.classList.remove("open"); scrim.classList.remove("open");
+  document.removeEventListener("keydown", esc);
+  setTimeout(() => { sheet.remove(); scrim.remove(); }, 320);
+  if (back && document.contains(back)) back.focus({preventScroll: true});
+}
+function openSheet(title, content) {
+  closeSheet();
+  const scrim = el("div", "scrim"), sheet = el("div", "sheet");
+  sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", title);
+  const head = el("div", "sheet-head"), x = el("button", "circle"); x.type = "button"; x.innerHTML = svgIcon("close"); x.setAttribute("aria-label", "Close");
+  head.append(el("h2", null, title), x);
+  const body = el("div", "sheet-body"); body.appendChild(content);
+  sheet.append(head, body);
+  x.onclick = closeSheet; scrim.onclick = closeSheet;
+  const esc = e => { if (e.key === "Escape") closeSheet(); };
+  document.addEventListener("keydown", esc);
+  SHEET = {sheet, scrim, esc, back: document.activeElement};
+  document.body.append(scrim, sheet);
+  requestAnimationFrame(() => { scrim.classList.add("open"); sheet.classList.add("open"); x.focus({preventScroll: true}); });
+}
+// An ayah's tafsirs, hadith and related ayat, in tabs (a related ayah's quote opens the Tafsir tab)
+function ayahTabs(id, lang) {
+  const d = detailsFor(id), uid = "s" + (++ANSWER_UID);
+  const taf = el("div", "det"), had = el("div", "det"), rel = el("div", "det");
+  taf.dataset.parts = "tafsir"; had.dataset.parts = "hadith"; rel.dataset.parts = "related";
+  let tabs = null;
+  rel._proofMount = taf; rel._onProof = () => tabs.show("tafsir");
+  [taf, had, rel].forEach(m => renderDetails(id, m, lang));
+  const panes = [{key: "tafsir", label: "Tafsir", count: d.tafsir.length, node: taf}];
+  if (d.hadith.length) panes.push({key: "hadith", label: "Hadith", count: d.hadith.length, node: had});
+  const nRel = relatedFor(id).length; if (nRel) panes.push({key: "related", label: "Related ayat", count: nRel, node: rel});
+  tabs = tabSet(panes, uid);
+  const frag = document.createDocumentFragment(); frag.append(tabs.bar, tabs.box);
+  return frag;
+}
+const openAyahSheet = (ay, s) => openSheet(`${s.name} ${ay.id.slice(1)}`, ayahTabs(ay.id, "en"));
+
 function renderRead(rest) {
   const all = DATA.pack.surahs;
   const s = all.find(x => x.number === Number(rest[0]));
   if (!s) {
     VIEW.append(el("h2", "page-h", "Read the Qur'an"),
-      el("p", "lede", "Arabic from Tanzil, with the Urdu translation of Maulana Maududi and the English of Saheeh International. Each ayah opens its tafsirs and hadith."));
-    const list = el("div", "surah-list");
-    for (const x of all) {
-      const a = el("a", "surah-row"); a.href = "#/read/" + x.number;
-      a.append(el("span", "snum", String(x.number)), el("span", "sname", x.name), el("span", "ar sar", x.arabic_name),
-        el("span", "smeta", `${x.meaning}, ${x.ayat.length} ayat`));
-      list.appendChild(a);
-    }
+      el("p", "lede", "One ayah at a time, with the Urdu of Maulana Maududi and the English of Saheeh International. Each ayah opens its tafsirs and hadith."));
+    const list = el("div", "surah-list rows glass");
+    all.forEach((x, i) => {
+      const a = el("a", "row"); a.href = "#/read/" + x.number;
+      const th = el("span", "thumb"); th.innerHTML = thumbArt(i + 2);
+      const txt = el("span", "r-txt"); txt.append(el("span", "r-t", `${x.number}. ${x.name}`), el("span", "r-d", `${x.meaning}, ${x.ayat.length} ayat`));
+      const g = el("span", "go"); g.innerHTML = PLAY;
+      a.append(th, txt, el("span", "ar sar", x.arabic_name), g); list.appendChild(a);
+    });
     VIEW.append(list, el("p", "note", "The app grows surah by surah. More surahs will be added one by one."));
     return;
   }
+  if (rest[1] === "all") { readList(s, rest[2]); return; }
+  const total = s.ayat.length, n = Math.min(Math.max(1, Number(rest[1]) || 1), total);
+  const ay = s.ayat[n - 1];
+  const go = k => { if (k >= 1 && k <= total && k !== n) location.replace(`#/read/${s.number}/${k}`); };
+  const wrap = el("section", "player");
+  const art = el("figure", "frame" + (ay.arabic.length > 70 ? " long" : ""));
+  art.insertAdjacentHTML("afterbegin", archArt("xMidYMid"));
+  const ar = el("div", "frame-ar", ay.arabic); ar.appendChild(el("span", "num", AR(n)));
+  art.appendChild(ar);
+  let x0 = null;  // swipe: left for the next ayah, right for the one before
+  art.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
+  art.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(dx < 0 ? n + 1 : n - 1); });
+  const head = el("div", "p-head"), t = el("div");
+  t.append(el("h2", "p-title", s.name), el("p", "p-sub", `${s.meaning}, ayah ${n} of ${total}`));
+  const lst = el("a", "circle"); lst.href = `#/read/${s.number}/all`; lst.innerHTML = svgIcon("list"); lst.setAttribute("aria-label", "The whole surah"); lst.title = "The whole surah";
+  head.append(t, lst);
+  const tr = el("div", "p-tr"); tr.append(el("p", "en", ay.english), el("p", "ur second", ay.urdu));
+  const sc = el("div", "scrub"), r = el("input");
+  r.type = "range"; r.min = "1"; r.max = String(total); r.step = "1"; r.value = String(n); r.setAttribute("aria-label", "Ayah");
+  const fill = v => r.style.setProperty("--fill", ((v - 1) / Math.max(1, total - 1) * 100) + "%");
+  fill(n); r.oninput = () => fill(Number(r.value)); r.onchange = () => go(Number(r.value));
+  const ends = el("div", "ends"); ends.append(el("span", null, `Ayah ${n}`), el("span", null, `${total} ayat`));
+  sc.append(r, ends);
+  const ctl = el("div", "controls");
+  const lesson = el("a", "circle sm"); lesson.href = `#/study/S${s.number}`; lesson.innerHTML = svgIcon("cap"); lesson.setAttribute("aria-label", "Study this surah"); lesson.title = "Study this surah";
+  const prev = el("button", "circle"); prev.type = "button"; prev.innerHTML = svgIcon("prev"); prev.setAttribute("aria-label", "The ayah before"); prev.disabled = n === 1; prev.onclick = () => go(n - 1);
+  const big = el("button", "big"); big.type = "button"; big.innerHTML = svgIcon("study"); big.setAttribute("aria-label", "Tafsir and hadith of this ayah");
+  big.onclick = () => openAyahSheet(ay, s);
+  const next = el("button", "circle"); next.type = "button"; next.innerHTML = svgIcon("next"); next.setAttribute("aria-label", "The next ayah"); next.disabled = n === total; next.onclick = () => go(n + 1);
+  const askB = el("a", "circle sm"); askB.href = "#/ask"; askB.innerHTML = svgIcon("ask"); askB.setAttribute("aria-label", "Ask a question"); askB.title = "Ask a question";
+  ctl.append(lesson, prev, big, next, askB);
+  wrap.append(art, head, tr, sc, ctl);
+  VIEW.appendChild(wrap);
+  PLAYER = {go, n};
+  if (rest[2] === "tafsir") setTimeout(() => openAyahSheet(ay, s), 60);
+}
+document.addEventListener("keydown", e => {
+  if (!PLAYER || SHEET || document.body.dataset.page !== "read" || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") PLAYER.go(PLAYER.n + 1);
+  if (e.key === "ArrowLeft") PLAYER.go(PLAYER.n - 1);
+});
+// The whole surah, ayah by ayah; each ayah opens its tafsir sheet or the player.
+function readList(s, mark) {
   const top = el("div", "reader-head");
-  const back = el("a", "back", "All surahs"); back.href = "#/read";
-  const h = el("h2", null, `${s.number}. ${s.name}`); h.appendChild(el("span", "ar", s.arabic_name));
-  top.append(back, h, el("p", "sub", `${s.meaning}, ${s.ayat.length} ayat`));
-  if (DATA.study && DATA.study.surahs["S" + s.number]) {
-    const go = el("a", "btn ghost", "Study this surah"); go.href = "#/study/S" + s.number; top.appendChild(go);
-  }
+  const back = el("a", "back", "One ayah at a time"); back.href = `#/read/${s.number}`;
+  top.append(back, surahFrame({number: s.number, name: s.name, arabic_name: s.arabic_name, meaning: s.meaning, ayat: s.ayat.length}, null, `Surah ${s.name}`, "h2"));
   VIEW.appendChild(top);
+  const all = DATA.pack.surahs;
   const bism = all.find(x => x.number === 1)?.ayat[0]?.arabic;  // the Bismillah, from the library
   if (s.number !== 1 && s.number !== 9 && bism) VIEW.appendChild(el("p", "ar bism", bism));
-  const list = el("div", "read");
+  const list = el("div", "ayah-list glass");
   for (const ay of s.ayat) {
     const row = el("div", "ayah"); row.id = "a-" + ay.id.replace(":", "-"); row.appendChild(ayahBlock(ay, false));
-    const b = el("button", "dbtn", "Tafsir & hadith ▾"); b.type = "button"; const det = el("div");
-    b.onclick = () => {
-      if (det.childNodes.length) { det.replaceChildren(); det.className = ""; b.textContent = "Tafsir & hadith ▾"; return; }
-      det.className = "det"; b.textContent = "Hide ▴"; renderDetails(ay.id, det, "en");
-    };
-    row.append(b, det); list.appendChild(row);
+    const acts = el("div", "acts");
+    const b = el("button", "dbtn", "Tafsir and hadith"); b.type = "button"; b.onclick = () => openAyahSheet(ay, s);
+    const o = el("a", "link", "Open"); o.href = `#/read/${s.number}/${ayahNo(ay.id)}`;
+    acts.append(b, o); row.appendChild(acts); list.appendChild(row);
   }
-  VIEW.appendChild(list);
-  VIEW.appendChild(el("p", "src", "Arabic from Tanzil (Uthmani text). Urdu: Maulana Maududi. English: Saheeh International."));
-  if (rest[1]) {
-    const id = `Q${s.number}:${rest[1]}`; highlight(id);
+  VIEW.append(list, el("p", "src", "Arabic from Tanzil (Uthmani text). Urdu: Maulana Maududi. English: Saheeh International."));
+  if (mark) {
+    const id = `Q${s.number}:${mark}`; highlight(id);
     setTimeout(() => document.getElementById(rowId(id))?.scrollIntoView({block: "center"}), 0);
   }
 }
@@ -958,6 +1193,7 @@ function renderStudy(rest) {
       modes.appendChild(a);
     }
     const h = el("h2", "page-h", `Study Surah ${course.name}`); h.appendChild(el("span", "ar", course.arabic_name));
+    STUDY_LANG_Q = STUDY_Q;
     VIEW.append(back, h, el("p", "sub", `${course.meaning}, ${course.ayat} ayat`), modes, courseView(label, mode, STUDY_Q));
     STUDY_Q = null;
     return;
@@ -966,7 +1202,8 @@ function renderStudy(rest) {
     el("p", "lede", "A course for each surah: first the introduction, then one lesson for every ayah, with Maududi's notes, the other tafsirs, the hadith and the questions they answer."));
   for (const [id, c] of Object.entries((DATA.study || {surahs: {}}).surahs)) {
     const done = loadProgress(id);
-    const tile = el("div", "course-tile");
+    const tile = el("div", "course-tile glass");
+    tile.insertAdjacentHTML("afterbegin", archArt("xMaxYMid"));
     const prog = el("div", "progress");
     const bar = el("span", "bar"); const fill = el("i"); fill.style.width = Math.round(100 * done.size / c.counts.lessons) + "%"; bar.appendChild(fill);
     prog.append(el("span", null, `${done.size} of ${c.counts.lessons} lessons studied`), bar);
@@ -988,7 +1225,7 @@ function renderStudy(rest) {
 function renderLibrary() {
   VIEW.append(el("h2", "page-h", "What the app holds"),
     el("p", "lede", "Everything an answer shows comes from these sources, exactly as published. The model only chooses where to look."));
-  const sec = (title, ...kids) => { const s = el("section", "lib"); s.append(el("h3", null, title), ...kids); VIEW.appendChild(s); };
+  const sec = (title, ...kids) => { const s = el("section", "lib glass"); s.append(el("h3", null, title), ...kids); VIEW.appendChild(s); };
   const rows = items => { const ul = el("ul", "lib-list"); items.forEach(([a, b]) => { const li = el("li"); li.append(el("strong", null, a), el("span", null, b)); ul.appendChild(li); }); return ul; };
   sec("The Qur'an", rows([["Arabic", "Tanzil, Uthmani text"], ["Urdu", "Maulana Syed Abul A'la Maududi, via Tanzil"], ["English", "Saheeh International, via Tanzil"]]));
   const tafsirs = (DATA.study && Object.values(DATA.study.surahs)[0]?.tafsirs) || [];
@@ -1006,6 +1243,10 @@ function renderLibrary() {
       rows(Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${v} related ayat`])),
       el("p", "meta", "Their Arabic is from Tanzil (as for every ayah), the Urdu by Maulana Maududi and the English by Saheeh International."));
   }
+  const bk = DATA.build && DATA.build.books;
+  const chk = el("p", "meta", bk ? `${bk.count.toLocaleString("en")} hadith from ${bk.books} books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, Muwatta Malik and three forties), in Arabic, English and Urdu, with the grades the scholars gave them. ` : "Not in this build: on the laptop run python scripts\\fetch_hadith_books.py, then build_mobile.py. ");
+  if (bk) { const a = el("a", null, "Check a hadith"); a.href = "#/check"; chk.appendChild(a); }
+  sec("Hadith checker", chk, el("p", "meta", "It finds a hadith and counts the scholars' recorded grades (Sahih or Hasan = accepted). It does not judge a hadith itself, and it does not rate narrators yet."));
   const nz = namazData();
   if (nz) {
     sec("Namaz", el("p", "meta", `What the app holds about Al-Fatihah in namaz: ${namazRelated().length} related ayat (like Al-A'raf 7:204), ${nz.hadith.length} hadith and ${nz.study.length} tafsir sections. They are found by the words in each text (نماز، رکعت، مقتدی، الصلاة، salah, rak'ah), not chosen by AI; the Topic column of the related-ayat file can mark more.`),
@@ -1022,63 +1263,397 @@ function renderLibrary() {
   sec("How an answer is made", how, el("p", "meta", "Questions are not saved or logged. The chat is forgotten when you close the app."),
     el("p", "meta", `For the short answer, your question and its passages are sent to ${writerCompany()}` + (w && w.provider === "gemini" ? ". With a free Gemini key, Google may use what is sent to improve its products." : ".")
       + " Offline, or without a key on the server, there is no short answer and nothing is sent."),
-    el("p", "chip " + (writerReady() ? "on" : "off"), writerReady() ? `Short answers are on: ${writerName()} (${w.model}).`
-      : SERVER ? `Short answers are off on this server (${w ? w.why : "an older server"}).` : "Short answers are off: the app is not connected to the server."),
+    Object.assign(el("p"), {id: "short-chip"}),
     el("p", "meta", "Not a fatwa service. The app shows what the Qur'an and the scholars say; for your own situation, ask a qualified scholar."));
+  const row = el("div", "theme-row");
+  for (const [t, label] of [["night", "Night"], ["day", "Day"], ["auto", "Same as the phone"]]) {
+    const b = el("button", "chip-btn", label); b.type = "button"; b.dataset.t = t;
+    b.setAttribute("aria-pressed", String(t === themeChoice())); b.onclick = () => setTheme(t); row.appendChild(b);
+  }
+  sec("Appearance", el("p", "meta", "Night is the app's own look: dawn light in a quiet room. The choice is saved on this device only."), row);
+  // The laptop: short answers and the hadith microphone run there
+  const inp = el("input", "lap-in"); inp.type = "url"; inp.inputMode = "url"; inp.placeholder = "https://….trycloudflare.com";
+  inp.value = savedServer(); inp.setAttribute("aria-label", "The laptop's address");
+  const con = el("button", "btn", "Connect"); con.type = "button";
+  const st = el("p", "meta lap-st"); st.id = "lap-st"; st.setAttribute("aria-live", "polite");
+  con.onclick = async () => {
+    const u = inp.value.trim().replace(/\/+$/, "");
+    if (u && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(u)) { LAP_NOTE = null; st.textContent = "Paste the whole address, starting with https://"; return; }
+    try { if (u) localStorage.setItem("pol.server", u); else localStorage.removeItem("pol.server"); } catch (e) { /* private mode */ }
+    if (!u) { LAP_NOTE = null; SERVER = null; showStatus(); return findServer(); }
+    st.textContent = "Connecting… (up to 15 seconds)";
+    con.disabled = true;
+    const r = await probeServer(u);
+    con.disabled = false;
+    LAP_NOTE = r.ok ? null : {url: u, why: r.why};
+    if (r.ok) { clearTimeout(FIND_TIMER); SERVER = serverFrom(u, r.h); }
+    showStatus();
+  };
+  const lrow = el("div", "lap-row"); lrow.append(inp, con);
+  sec("Your laptop", el("p", "meta", "Short answers and the hadith microphone run on your laptop. Start it there with python scripts/go_online.py. When it says ONLINE, paste the https address it prints here and tap Connect. Saved on this device only."), lrow, st);
   const m = el("p", "meta"); m.id = "model";
   sec("This build", m);
   showStatus();
 }
 
 // ---- The Home page ----
-function renderHome() {
-  const hero = el("section", "hero");
-  hero.innerHTML = '<svg aria-hidden="true"><defs><pattern id="st" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d4a24a" stroke-width="1.2"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>';
-  const inner = el("div", "hero-in");
-  const bism = DATA.ayahById["Q1:1"]?.arabic;  // the Bismillah, from the library
-  if (bism) inner.appendChild(el("p", "ar hero-bism", bism));
-  inner.append(el("h1", null, "Purpose of Life"),
-    el("p", null, "Ask, study and read the Qur'an with its tafsir and hadith, every answer linked to its source."));
-  const form = el("form", "quick");
-  const inp = el("input"); inp.type = "text"; inp.placeholder = "Ask a question"; inp.dir = "auto"; inp.setAttribute("aria-label", "Ask a question");
-  const go = el("button", "send"); go.type = "submit"; go.setAttribute("aria-label", "Ask"); go.innerHTML = SEND_ICON;
-  form.append(inp, go); form.addEventListener("submit", e => { e.preventDefault(); ask(inp.value); });
-  inner.appendChild(form);
-  hero.appendChild(inner);
-  VIEW.appendChild(hero);
-  const course = DATA.study && Object.entries(DATA.study.surahs)[0];
-  const done = course ? loadProgress(course[0]).size : 0;
-  const entries = [
-    ["ask", "Ask", "Ask in Urdu, Roman Urdu, English or Arabic. You get the ayah and the scholars' own words."],
-    ["study", "Study", course ? `Surah ${course[1].name}, lesson by lesson. ${done} of ${course[1].counts.lessons} lessons studied.` : "Courses, lesson by lesson."],
-    ["read", "Read", "The Qur'an with Urdu and English, each ayah with its tafsirs and hadith."],
-    ["library", "Library", "The tafsirs, hadith and translations in the app, and how answers are made."],
-  ];
-  const list = el("nav", "entries"); list.setAttribute("aria-label", "Sections");
-  for (const [page, t, d] of entries) {
-    const a = el("a", "entry"); a.href = "#/" + page;
-    const txt = el("span", "e-txt"); txt.append(el("span", "e-t", t), el("span", "e-d", d));
-    a.append(icon(page), txt);
-    list.appendChild(a);
+
+// ---- Check a hadith: the authenticator (app/js/pol-authenticator.js) ----
+// It finds the hadith in the 9 books and shows how the scholars graded it. The number out of
+// 10 is only their agreement, counted from the recorded grades; the app does not judge.
+let AUTH = null, AUTH_ERR = "";
+const CHECK_EXAMPLES = ["Abu Dawud 604", "لا صلاة لمن لم يقرأ بفاتحة الكتاب", "Actions are judged by intentions", "Tirmidhi 311", "حب الوطن من الإيمان"];
+const VERDICT = {
+  accept: "The scholars who graded it accept it (Sahih or Hasan).",
+  weak: "The scholars who graded it do not accept it (weak).",
+  differ: "The scholars differ about it.",
+  none: "No grade for it is recorded in these books.",
+};
+const NOTE_TEXT = {
+  companion: "Some grades say these are the words of a Companion or a Successor (mawquf, maqtu'), not of the Prophet ﷺ.",
+  chain: "Some grades are about the chain (isnad) only.",
+  other: "A grade the app does not count (such as Mursal) is shown but left out of the number.",
+};
+function scoreTone(s) { return s === null ? "none" : s >= 8 ? "good" : s >= 5 ? "mid" : "low"; }
+function matchLabel(m, bySound = false) {
+  if (m === null) return "Found by its reference";
+  const p = Math.round(m * 100);
+  if (bySound) return (m >= 0.99 ? "Sounds the same" : "Sounds close") + `, ${p}% of the sounds`;
+  return (m >= 0.9 ? "Exact match" : m >= 0.6 ? "Close match" : "Partial match") + `, ${p}% of your words`;
+}
+const isRoman = q => /[a-z]/i.test(q) && !/[\u0600-\u06ff]/.test(q);
+async function openAuth() {
+  if (AUTH) return AUTH;
+  const a = new POLAuth.Authenticator(name => getJSON(`data/books/${name}`, {}, 120000));
+  await a.open();
+  AUTH = a;
+  return a;
+}
+function renderCheck(parts) {
+  const q0 = parts.length ? decodeURIComponent(parts.join("/")) : "";
+  const card = el("section", "card check");
+  card.appendChild(el("h2", null, "Check a hadith"));
+  card.appendChild(el("p", "meta", "Paste a hadith in Arabic, English or Urdu (also written in English letters, the way it sounds), or type a reference like \u201cAbu Dawud 604\u201d. The app finds it in the 9 books and shows how the scholars graded it."));
+  const form = el("form", "check-form");
+  const ta = el("textarea"); ta.rows = 3; ta.dir = "auto"; ta.placeholder = "Paste a hadith or type a reference"; ta.value = q0;
+  ta.setAttribute("aria-label", "A hadith or a reference");
+  const go = el("button", "btn", "Check"); go.type = "submit";
+  const err = el("p", "field-err"); err.id = "check-err"; err.setAttribute("aria-live", "polite"); ta.setAttribute("aria-describedby", "check-err");
+  const mic = el("button", "circle mic"); mic.type = "button"; mic.innerHTML = svgIcon("mic");
+  mic.setAttribute("aria-label", "Listen to a hadith"); mic.title = "Listen to a hadith in a video";
+  const row = el("div", "form-acts"); row.append(go, mic, el("span", "meta", "or listen to a video"));
+  const panel = el("div", "listen"); panel.hidden = true; panel.setAttribute("aria-live", "polite");
+  mic.onclick = () => listenFor(ta, panel, mic);
+  form.append(ta, err, row, panel);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const q = ta.value.trim();
+    if (!q) { err.textContent = "Paste a hadith or type a reference first."; ta.focus(); return; }
+    location.hash = "#/check/" + encodeURIComponent(q);
+  });
+  ta.addEventListener("input", () => { err.textContent = ""; });
+  card.appendChild(form);
+  if (q0 && HEARD && HEARD.text === q0) {
+    form.appendChild(el("p", "heard", `Heard in ${HEARD.language_name} by ${HEARD.model} from ${HEARD.seconds} seconds of sound. If a word is wrong, correct it and press Check.`));
   }
-  VIEW.appendChild(list);
-  VIEW.appendChild(el("p", "note", "Beta: the app grows surah by surah, and Surah Al-Fatihah is the first."));
+  const ex = el("div", "chips"); ex.appendChild(el("span", "meta", "Try:"));
+  for (const x of CHECK_EXAMPLES) { const a = el("a", "chip", x); a.href = "#/check/" + encodeURIComponent(x); a.dir = "auto"; ex.appendChild(a); }
+  card.appendChild(ex);
+  VIEW.appendChild(card);
+  const out = el("div", "check-out"); VIEW.appendChild(out);
+  if (q0) runCheck(q0, out);
+  else out.appendChild(el("p", "note", "The app does not decide whether a hadith is authentic: grading is the work of the scholars of hadith. It finds the hadith and counts what they said."));
+}
+// ---- Listening: the microphone hears a hadith in a video; Whisper on the laptop writes it ----
+// (pol/listen.py). The text goes into the box, where the person can correct it, then the
+// checker looks it up. The sound goes to the laptop only and is not saved; nothing is kept.
+let HEARD = null, RECORDING = null;
+const LISTEN_SECONDS = 30;
+const listenReady = () => !!(SERVER && SERVER.listen && SERVER.listen.ready);
+function listenNote(panel, text, cls = "") {
+  panel.hidden = false; panel.className = "listen " + cls; panel.replaceChildren(el("p", null, text));
+}
+async function listenFor(ta, panel, mic) {
+  if (RECORDING) { RECORDING.stop(); return; }
+  if (SERVER && !listenReady()) {  // Whisper may have finished loading since the app started
+    try { const h = await getJSON(SERVER.url + "/health", {}, 5000); SERVER.listen = h.listen || null; } catch (e) { /* as before */ }
+  }
+  if (!listenReady()) {
+    listenNote(panel, SERVER
+      ? `Listening is off on the laptop: ${(SERVER.listen && SERVER.listen.why) || "an older server"}.`
+      : "Listening runs on the laptop: start it there with python scripts/go_online.py (with Whisper: pip install faster-whisper \"av<19\"), then open the app again.", "off");
+    return;
+  }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    listenNote(panel, "This browser cannot use the microphone. Open the app from its https address, or in Chrome.", "off");
+    return;
+  }
+  let stream;
+  try {
+    // No echo cancelling or noise removal: they treat a video's voice as noise.
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}});
+  } catch (e) {
+    listenNote(panel, "The app may not use the microphone. Allow it for this app (in the phone's settings, or the browser's address bar), then try again.", "off");
+    return;
+  }
+  const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(stream, type ? {mimeType: type} : undefined), chunks = [];
+  RECORDING = rec;
+  // The panel: a moving level, the time, and a button to stop
+  panel.hidden = false; panel.className = "listen on";
+  const meter = el("div", "meter"); for (let i = 0; i < 18; i++) meter.appendChild(el("i"));
+  const time = el("span", "l-time", `0:00 / 0:${LISTEN_SECONDS}`);
+  const stop = el("button", "btn", "Stop and check"); stop.type = "button"; stop.onclick = () => rec.stop();
+  const cancel = el("button", "link", "Cancel"); cancel.type = "button"; cancel.onclick = () => { rec.cancelled = true; rec.stop(); };
+  const acts = el("div", "form-acts"); acts.append(stop, cancel);
+  panel.replaceChildren(el("p", "l-head", "Listening… play the video near the phone."), meter, time, acts,
+    el("p", "meta", "Up to 30 seconds. The sound goes to your laptop only and is not saved."));
+  mic.classList.add("rec"); mic.setAttribute("aria-label", "Stop listening");
+  let ctx = null, raf = 0;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 64; ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount), bars = [...meter.children];
+    const draw = () => { an.getByteFrequencyData(buf); bars.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(.08, buf[i + 1] / 255)})`; }); raf = requestAnimationFrame(draw); };
+    draw();
+  } catch (e) { /* no level meter: the recording still works */ }
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    time.textContent = `0:${String(sec).padStart(2, "0")} / 0:${LISTEN_SECONDS}`;
+    if (sec >= LISTEN_SECONDS && rec.state === "recording") rec.stop();
+  }, 250);
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearInterval(tick); cancelAnimationFrame(raf); if (ctx) ctx.close();
+    stream.getTracks().forEach(t => t.stop());
+    RECORDING = null; mic.classList.remove("rec"); mic.setAttribute("aria-label", "Listen to a hadith");
+    if (rec.cancelled) { panel.hidden = true; return; }
+    if (Date.now() - t0 < 1500 || !chunks.length) { listenNote(panel, "That was too short. Play the part where the hadith is said, then stop.", "off"); return; }
+    const blob = new Blob(chunks, {type: rec.mimeType || type || "audio/webm"});
+    listenNote(panel, "Turning the speech into text on the laptop…", "busy");
+    let r;
+    try {
+      r = await getJSON(SERVER.url + "/transcribe", {method: "POST", headers: {"Content-Type": blob.type}, body: blob}, 180000);
+    } catch (e) {
+      listenNote(panel, "The laptop could not turn the sound into text just now. Try again, closer to the sound.", "off");
+      return;
+    }
+    if (!r.text || r.text.trim().split(/\s+/).length < 2) {
+      listenNote(panel, "Nothing clear was heard. Bring the phone closer to the sound, or turn it up, and try again.", "off");
+      return;
+    }
+    HEARD = {...r, text: r.text.trim()};
+    ta.value = HEARD.text;
+    location.hash = "#/check/" + encodeURIComponent(HEARD.text);
+  };
+  rec.start(1000);
+}
+
+async function runCheck(q, out) {
+  out.replaceChildren(el("p", "note", AUTH ? "Searching the 9 books…" : "Opening the 9 books… The first time takes a few seconds."));
+  let r;
+  try { r = await (await openAuth()).check(q); }
+  catch (e) {
+    out.replaceChildren(el("p", "note", "The 9 books are not in this build. On the laptop run: python scripts\\fetch_hadith_books.py, then python scripts\\build_mobile.py"));
+    return;
+  }
+  if (location.hash !== "#/check/" + encodeURIComponent(q)) return;  // the person moved on
+  out.replaceChildren();
+  if (r.kind === "short") {
+    out.appendChild(el("p", "note warn", "Paste more of the hadith: at least 3 words that are not very common, or a reference like \u201cBukhari 756\u201d."
+      + (isRoman(q) ? " In English letters the app needs a longer part, because many hadith sound alike in a few words." : "")));
+    return;
+  }
+  if (r.kind === "none") {
+    const box = el("section", "card verdict none");
+    box.appendChild(el("h3", null, "Not found in the 9 books"));
+    if (r.reference) {
+      const b = AUTH.books.find(x => x.slug === r.reference[0]);
+      box.appendChild(el("p", null, `${b ? b.name : r.reference[0]} has no hadith ${r.reference[1]} in the numbering the app uses (the one sunnah.com uses).`));
+    }
+    box.appendChild(el("p", null, "That does not prove it is weak or made up: it may be in another book (Musnad Ahmad, Mustadrak al-Hakim, …), worded differently, or not a hadith at all. The app can't say. Ask a scholar before you share it as a hadith."));
+    if (isRoman(q) && !r.reference) box.appendChild(el("p", "meta", "Written in English letters? The app compared how it sounds with the Arabic and the Urdu. A meaning in Roman Urdu is only found when it is close to the book's Urdu translation: try the Arabic, English or Urdu text."));
+    out.appendChild(box);
+    return;
+  }
+  if (r.by === "sound") out.appendChild(el("p", "note warn", "Found by how it sounds: you wrote it in English letters, so the app compared the sounds with the Arabic and Urdu texts. Read the hadith below and make sure it is the one you mean."));
+  out.appendChild(finalCard(r));
+  r.results.forEach((x, i) => out.appendChild(checkResult(x, i === 0 && r.results.length > 1 ? `${r.results.length} narrations have this number` : "", r.by === "sound")));
+  if (r.also.length) {
+    const h = el("h3", "also-h", "Also in these books"); h.appendChild(el("small", null, String(r.also.length)));
+    out.append(h, el("p", "meta", "\u201cSame hadith\u201d: the texts match both ways, so its grades count in the number above. The others are similar or longer narrations, each with its own grades."));
+    for (const x of r.also) out.appendChild(alsoRow(x));
+  }
+  out.appendChild(el("p", "note", "Not a ruling. The number only counts the grades recorded in the Hadith API (public domain). Ask a scholar before acting on a hadith."));
+}
+function finalCard(r) {
+  const f = r.final, tone = scoreTone(f ? f.score : null);
+  const box = el("section", "card verdict " + tone);
+  const big = el("div", "score"); big.style.setProperty("--p", f && f.score !== null ? f.score * 10 : 0);
+  big.append(el("strong", null, f && f.score !== null ? String(f.score).replace(/\.0$/, "") : "–"), el("span", null, "/10"));
+  const txt = el("div", "v-txt");
+  txt.append(el("p", "v-label", "Agreement of the scholars"), el("p", "v-line", VERDICT[f ? f.verdict : "none"]));
+  if (f && f.counted) txt.appendChild(el("p", "meta", `${f.accepted} of ${f.counted} grades accept it, in ${f.books.join(", ")}.`));
+  else if (f) txt.appendChild(el("p", "meta", "Look at the other books below: they may give grades."));
+  const bar = el("div", "bar"); const fill = el("span"); fill.style.width = (f && f.score !== null ? f.score * 10 : 0) + "%"; bar.appendChild(fill);
+  box.append(big, txt, bar);
+  return box;
+}
+function checkResult(x, note, bySound = false) {
+  const wrap = el("section", "card check-hit");
+  const head = el("div", "hit-head");
+  head.append(el("span", "match", matchLabel(x.match, bySound)));
+  if (note) head.appendChild(el("span", "meta", note));
+  wrap.appendChild(head);
+  const h = {collection: x.book, collection_name: x.book_name, display_number: x.display,
+    grades: x.agreement.rows.filter(r => !r.book).map(r => ({name: r.name, grade: r.grade})),
+    book: x.chapter, book_name: x.section, in_book: x.in_book, texts: x.texts, noCheck: true};
+  const card = hadithCard(h, x.language || "en");
+  wrap.appendChild(card);
+  const a = x.agreement;
+  const g = el("div", "grades-list");
+  g.appendChild(el("p", "v-label", a.score === null ? "Grades: none recorded" : `This narration: ${String(a.score).replace(/\.0$/, "")}/10 (${a.accepted} of ${a.counted} accept it)`));
+  const ul = el("ul");
+  for (const r0 of a.rows) {
+    const li = el("li", "g-" + r0.kind);
+    li.append(el("span", "g-mark", r0.kind === "accepted" ? "✓" : r0.kind === "not" ? "✗" : "–"), el("span", null, `${r0.name}: ${r0.grade}`));
+    if (r0.book) li.appendChild(el("span", "meta", "(the scholars accept the hadith of this book as sahih)"));
+    ul.appendChild(li);
+  }
+  g.appendChild(ul);
+  for (const n of a.notes) g.appendChild(el("p", "meta", NOTE_TEXT[n]));
+  wrap.appendChild(g);
+  const c = x.chain;
+  if (c.companion || c.narrators.length) {
+    const nb = el("div", "chain");
+    nb.appendChild(el("p", "v-label", "Who narrated it"));
+    if (c.companion) nb.appendChild(el("p", null, "Narrated by: " + c.companion));
+    if (c.narrators.length) {
+      const ch = el("p", "ar chain-ar"); ch.dir = "rtl";
+      ch.textContent = c.narrators.join(" ← ") + " ← " + "النبي ﷺ";
+      nb.appendChild(ch);
+    }
+    nb.appendChild(el("p", "meta", "The chain as written in the hadith, read by the app (it may miss a name). The app does not rate narrators: that needs a narrator (rijal) source, which it does not have yet. The scholars' grades above already weigh the narrators."));
+    wrap.appendChild(nb);
+  }
+  return wrap;
+}
+function alsoRow(x) {
+  const row = el("div", "also-row");
+  const b = el("button", "also-b"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+  const s = x.agreement.score;
+  b.append(el("span", "ref", `${x.book_name} ${x.display}`), el("span", "meta", matchLabel(x.match)),
+    el("span", "pill " + scoreTone(s), s === null ? "no grade" : `${String(s).replace(/\.0$/, "")}/10`));
+  if (x.same) b.appendChild(el("span", "pill same", "same hadith"));
+  const body = el("div"); body.hidden = true;
+  b.onclick = () => {
+    body.hidden = !body.hidden; b.setAttribute("aria-expanded", String(!body.hidden));
+    if (!body.childNodes.length) body.appendChild(checkResult(x, ""));
+  };
+  row.append(b, body);
+  return row;
+}
+
+// ---- Home: the day in the Hijri calendar, the ayah of the day, the way into each part ----
+function hijriToday() {
+  try {
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+    if (f.resolvedOptions().calendar !== "islamic-umalqura") return null;
+    const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
+    return `${p.weekday}, ${p.day} ${p.month} ${p.year} AH`;
+  } catch (e) { return null; }
+}
+const LANG_WORD = {en: "English", ru: "Roman Urdu", ur: "Urdu", ar: "Arabic"};
+// The example questions as rows: a small picture, the question, its language, a round button.
+function questionRows() {
+  const box = el("div", "rows glass");
+  EXAMPLES.forEach((q, i) => {
+    const b = el("button", "row"); b.type = "button";
+    const th = el("span", "thumb"); th.innerHTML = thumbArt(i);
+    const txt = el("span", "r-txt"); const t = el("span", "r-t " + (scriptClass(q) || ""), q); t.dir = "auto";
+    txt.append(t, el("span", "r-d", LANG_WORD[readerLang(q)] || ""));
+    const g = el("span", "go"); g.innerHTML = PLAY;
+    b.append(th, txt, g); b.onclick = () => ask(q); box.appendChild(b);
+  });
+  return box;
+}
+function renderHome() {
+  const hero = el("section", "home-hero");
+  hero.insertAdjacentHTML("afterbegin", oliveSprig());
+  const hj = hijriToday();
+  if (hj) { const p = el("p", "hijri"); p.innerHTML = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.5a8.5 8.5 0 1 0 5.5 14.5A7 7 0 0 1 15 3.5z"/></svg>'; p.append(hj); hero.appendChild(p); }
+  hero.append(el("h1", null, "Assalamu alaikum"),
+    el("p", null, "A quiet place to understand the Qur'an, in the scholars' own words."));
+  VIEW.appendChild(hero);
+  // The ayah of the day: one of the surah's ayat, a new one each day (from the library)
+  const s = DATA.pack.surahs[0];
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const ay = s.ayat[day % s.ayat.length], n = ayahNo(ay.id), dd = detailsFor(ay.id);
+  const fc = el("section", "feature glass");
+  fc.insertAdjacentHTML("afterbegin", archArt("xMaxYMid"));
+  const lab = el("p", "label"); const l1 = el("span"); l1.innerHTML = STAR; l1.append("Ayah of the day");
+  const open = el("a"); open.href = `#/read/${s.number}/${n}`; open.innerHTML = svgIcon("arrow"); open.setAttribute("aria-label", "Open the ayah");
+  lab.append(l1, open);
+  const far = el("p", "f-ar", ay.arabic); far.appendChild(el("span", "num", AR(n)));
+  const go = el("a", "btn"); go.href = `#/read/${s.number}/${n}/tafsir`; go.innerHTML = svgIcon("study"); go.append("Read its tafsir");
+  fc.append(lab, far, el("p", "f-tr", ay.english),
+    el("p", "f-meta", `${s.name} ${s.number}:${n}, with ${dd.tafsir.length} tafsirs` + (dd.hadith.length ? ` and ${dd.hadith.length} hadith` : "")), go);
+  VIEW.appendChild(fc);
+  // Ask straight away
+  const form = el("form", "quick glass");
+  const inp = el("input"); inp.type = "text"; inp.placeholder = `Ask about Surah ${s.name}`; inp.dir = "auto"; inp.setAttribute("aria-label", "Ask a question");
+  const send = el("button", "send"); send.type = "submit"; send.setAttribute("aria-label", "Ask"); send.innerHTML = SEND_ICON;
+  form.append(inp, send); form.addEventListener("submit", e => { e.preventDefault(); ask(inp.value); });
+  VIEW.appendChild(form);
+  // Continue the course
+  const course = DATA.study && Object.entries(DATA.study.surahs)[0];
+  if (course) {
+    const [cid, c] = course, done = loadProgress(cid), total = c.counts.lessons;
+    const nextL = c.lessons.find(l => !done.has(l.id));
+    const h = el("div", "sec-h"); const ha = el("a", null, "All courses"); ha.href = "#/study";
+    h.append(el("h2", null, "Continue studying"), ha);
+    const box = el("div", "rows glass");
+    const row = el("a", "row"); row.href = "#/study/" + cid;
+    const ring = el("span", "ring"); ring.style.setProperty("--p", Math.round(100 * done.size / total)); ring.appendChild(el("span", null, `${done.size}/${total}`));
+    const txt = el("span", "r-txt"); txt.append(el("span", "r-t", nextL ? `Surah ${c.name}: ${nextL.title}` : `Surah ${c.name}: every lesson studied`),
+      el("span", "r-d", `${done.size} of ${total} lessons studied`));
+    const g = el("span", "go"); g.innerHTML = PLAY;
+    row.append(ring, txt, g); box.appendChild(row);
+    VIEW.append(h, box);
+  }
+  // Questions to begin with
+  const h2 = el("div", "sec-h"); h2.appendChild(el("h2", null, "Begin with a question"));
+  VIEW.append(h2, questionRows(), el("p", "note", `The app grows surah by surah. Surah ${s.name} is the first.`));
 }
 
 // ---- Pages ----
 const ICONS = {
-  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
-  ask: '<path d="M4 5h16v11H9l-5 4z"/>',
-  study: '<path d="M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5"/>',
-  read: '<path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zM12 6v13"/>',
-  library: '<path d="M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-1 3 15-3 1z"/>',
+  home: '<path d="M4 20.5V10.8L12 4l8 6.8v9.7h-5.2v-5.6H9.2v5.6z"/>',
+  ask: '<path d="M4.5 6.8A2.8 2.8 0 0 1 7.3 4h9.4a2.8 2.8 0 0 1 2.8 2.8v6.4a2.8 2.8 0 0 1-2.8 2.8H11l-4.6 3.8V16A2.8 2.8 0 0 1 4.5 13.2z"/>',
+  study: '<path d="M12 6.8c-2.2-1.6-5.3-2.1-8-1.6V18c2.7-.5 5.8 0 8 1.6 2.2-1.6 5.3-2.1 8-1.6V5.2c-2.7-.5-5.8 0-8 1.6zM12 6.8v12.8"/>',
+  read: '<path d="M3.5 8.6c2.8-1.7 5.7-1.7 8.5 0 2.8-1.7 5.7-1.7 8.5 0M12 8.6v3.2"/><path d="M6.5 11.8 17.5 20.5M17.5 11.8 6.5 20.5"/>',
+  check: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  namaz: '<path d="M6 21V9.6C6 7 8.6 4.9 12 3.5c3.4 1.4 6 3.5 6 6.1V21z"/><path d="M9.6 21v-5.4c0-1.4 1-2.5 2.4-3.1 1.4.6 2.4 1.7 2.4 3.1V21"/>',
+  library: '<path d="M5 4.5h3v15H5zM10 4.5h3v15h-3zM15.2 5.3l2.9-.8 3.3 14.4-2.9.8z"/>',
+  list: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+  prev: '<path d="M17.5 6.5v11L9 12z" fill="currentColor" stroke="none"/><path d="M6.5 6v12"/>',
+  next: '<path d="M6.5 6.5v11L15 12z" fill="currentColor" stroke="none"/><path d="M17.5 6v12"/>',
+  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  arrow: '<path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/>',
+  cap: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v5c3.4 2.4 7.6 2.4 11 0v-5"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5M8.5 20.5h7"/>',
 };
+const svgIcon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+// The eight-pointed star (two squares), for small labels.
+const STAR = (() => { let d = ""; for (let k = 0; k < 16; k++) { const a = (k * 22.5 - 90) * Math.PI / 180, r = k % 2 ? 6.4 : 10.5; d += (k ? "L" : "M") + (12 + r * Math.cos(a)).toFixed(2) + " " + (12 + r * Math.sin(a)).toFixed(2); } return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z"/></svg>`; })();
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>';
 function icon(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.classList.add("ic");
   s.innerHTML = ICONS[name] || ""; return s;
 }
-const PAGES = {home: ["", renderHome], ask: ["Ask", renderAsk], study: ["Study", renderStudy], read: ["Read", renderRead], library: ["Library", renderLibrary]};
+const PAGES = {home: ["", renderHome], ask: ["Ask", renderAsk], study: ["Study", renderStudy], read: ["Read", renderRead], check: ["Check a hadith", renderCheck], library: ["Library", renderLibrary]};
 let VIEW = null;
 function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -1091,6 +1666,8 @@ function route() {
     if (a.dataset.page === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   $("newchat").hidden = page !== "ask" || !CHAT.length;
+  closeSheet(); PLAYER = null;
+  if (RECORDING) { RECORDING.cancelled = true; RECORDING.stop(); }
   VIEW.replaceChildren();
   if (page !== "ask") window.scrollTo(0, 0);
   render(parts.slice(1));
@@ -1104,7 +1681,11 @@ async function getJSON(url, opts = {}, ms = 8000) {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(url, {...opts, signal: ctl.signal});
-    if (!r.ok) throw new Error(url + " answered " + r.status);
+    if (!r.ok) {  // the server says why in "detail"
+      let why = `answered ${r.status}`;
+      try { const j = await r.json(); if (j && j.detail) why = String(j.detail); } catch (e) { /* not JSON */ }
+      throw new Error(why);
+    }
     return await r.json();
   } finally { clearTimeout(timer); }
 }
@@ -1128,9 +1709,24 @@ const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatfo
 let FIND_TIMER = null;
 function findLater(ms) { clearTimeout(FIND_TIMER); FIND_TIMER = setTimeout(findServer, ms); }
 
+let LAP_NOTE = null;  // why the last Connect failed: {url, why}
+const serverFrom = (url, h) => ({url, model: h.model, writer: h.writer || null, listen: h.listen || null});
+// Does this address answer as the laptop's server? {ok, h} or {ok: false, why}
+async function probeServer(url) {
+  try {
+    const h = await getJSON(url + "/health", {cache: "no-store"}, 15000);
+    return h && h.status === "ok" ? {ok: true, h} : {ok: false, why: "it answered, but it is not the Purpose of Life server."};
+  } catch (e) {
+    if (e.name === "AbortError") return {ok: false, why: "no answer in 15 seconds."};
+    return {ok: false, why: /^answered \d+/.test(e.message || "") ? `it ${e.message}.` : "no answer from this address."};
+  }
+}
+// The laptop's address, pasted in Library (the https address go_online.py prints). On this device only.
+const savedServer = () => { try { return localStorage.getItem("pol.server") || ""; } catch (e) { return ""; } };
 async function findServer() {
   clearTimeout(FIND_TIMER);
   const candidates = [];
+  if (isNativeApp() && savedServer()) candidates.push(savedServer());
   if (!isNativeApp() && /^https?:$/.test(location.protocol)) candidates.push(location.origin);
   // Opened from a file or another local address (VS Code Live Server and the like): serve.py's own.
   if (!isNativeApp() && (location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
@@ -1140,15 +1736,15 @@ async function findServer() {
     try { const r = await getJSON(CFG.server_config_url + "?t=" + Date.now(), {cache: "no-store"}, 4000); if (r.server_url) candidates.push(r.server_url); } catch (e) { /* offline */ }
   }
   if (CFG.server_url) candidates.push(CFG.server_url);
+  if (!isNativeApp() && savedServer()) candidates.push(savedServer());
   SERVER = null;
   for (const url of [...new Set(candidates.map(u => u.replace(/\/$/, "")))]) {
     try {
-      const h = await getJSON(url + "/health", {}, 5000);
-      if (h.status === "ok") { SERVER = {url, model: h.model, writer: h.writer || null}; break; }
+      const h = await getJSON(url + "/health", {cache: "no-store"}, 10000);
+      if (h.status === "ok") { SERVER = serverFrom(url, h); break; }
     } catch (e) { /* try the next one */ }
   }
-  showStatus();
-  if (document.body.dataset.page === "library") route();  // it says whether short answers are on
+  showStatus();  // also fills the Library's connection lines in place
   if (!SERVER) findLater(15000);
 }
 
@@ -1172,18 +1768,70 @@ function showStatus() {
   s.title = SERVER ? `Answers from ${SERVER.model} on the server` + (writerReady() ? `, short answers by ${writerName()}` : "")
     : (MODEL ? `Answers from ${MODEL.name}, on this device` : "");
   const wt = $("welcome-text"); if (wt) wt.textContent = welcomeText();
+  const nt = $("net"); if (nt) { nt.className = "net" + (SERVER ? " on" : ""); nt.textContent = SERVER ? (writerReady() ? `Online, with short answers by ${writerName()}` : "Online") : "On this phone, no internet needed"; }
+  fillLibraryLive();
   const f = $("model");
   if (f && DATA) f.textContent = `Data built ${DATA.build.built.slice(0, 10)}: ${DATA.build.ayat} ayat, ${DATA.build.passages} tafsir passages, ${DATA.build.hadith} hadith. Model A on this device, trained on ${DATA.model.trained_on} questions. ` + (SERVER ? `Online: ${SERVER.model}.` : "No server reached: the app answers on this device.");
 }
 
-function modelChip(data) {
-  if (!data.model) return el("p", "chip off", "Opened from the reading list");
-  return el("p", "chip " + (data.where === "online" ? "on" : "off"),
-    data.where === "online" ? `Answered by ${data.model} · online` : `Answered by ${data.model} · on this phone, no internet needed`);
+// The Library's parts that change with the connection, filled in place
+function fillLibraryLive() {
+  const sc = $("short-chip");
+  if (sc) {
+    const w = SERVER && SERVER.writer;
+    sc.className = "chip " + (writerReady() ? "on" : "off");
+    sc.textContent = writerReady() ? `Short answers are on: ${writerName()} (${w.model}).`
+      : SERVER ? `Short answers are off on this server (${w ? w.why : "an older server"}).` : "Short answers are off: the app is not connected to the server.";
+  }
+  const st = $("lap-st"); if (!st) return;
+  st.replaceChildren();
+  if (SERVER) {
+    const w = SERVER.writer;
+    st.className = "meta lap-st ok";
+    st.textContent = `Connected to ${SERVER.url}. ` + (writerReady() ? `Short answers by ${writerName()}` : `But short answers are off on the laptop: ${w ? w.why : "an older server"}`)
+      + (listenReady() ? ", and the microphone." : ".");
+  } else if (LAP_NOTE && LAP_NOTE.url === savedServer()) {
+    st.className = "meta lap-st bad";
+    const link = el("a", null, LAP_NOTE.url + "/health"); link.href = LAP_NOTE.url + "/health"; link.target = "_blank"; link.rel = "noopener";
+    st.append(`Could not reach the laptop: ${LAP_NOTE.why} Check that go_online.py says ONLINE and that you pasted its newest address (it changes each time it starts). To test the address, open it in the phone's browser: `,
+      link, ` It should show "status": "ok".`);
+  } else {
+    st.className = "meta lap-st";
+    st.textContent = savedServer() ? "Not connected: is go_online.py still running on the laptop? Its address changes each time it starts." : "Not connected.";
+  }
+}
+
+function modelLine(data) {
+  if (!data.model) return "Opened from the reading list.";
+  return data.where === "online" ? `Answered by ${data.model}, online.` : `Answered by ${data.model}, on this phone with no internet.`;
+}
+
+// ---- Night (the app's own look), day, or the phone's setting; saved on this device only ----
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const themeChoice = () => { try { return localStorage.getItem("pol.theme") || "night"; } catch (e) { return "night"; } };
+const resolveTheme = t => t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night") : (t === "day" ? "day" : "night");
+const isDay = () => document.documentElement.dataset.theme === "day";
+function applyTheme() {
+  document.documentElement.dataset.theme = resolveTheme(themeChoice());
+  drawThemeButton();
+  document.querySelectorAll(".theme-row button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === themeChoice())));
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isDay() ? "#f1ece2" : "#1a1e16";
+}
+function setTheme(t) { try { localStorage.setItem("pol.theme", t); } catch (e) { /* private mode */ } applyTheme(); }
+function drawThemeButton() {
+  const b = $("theme"); if (!b) return;
+  b.innerHTML = isDay() ? MOON : SUN;
+  b.setAttribute("aria-label", isDay() ? "Night" : "Day"); b.title = isDay() ? "Switch to night" : "Switch to day";
 }
 
 async function start() {
   VIEW = $("view");
+  applyTheme();
+  $("theme").onclick = () => setTheme(isDay() ? "night" : "day");
+  matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (themeChoice() === "auto") applyTheme(); });
+  const bar = $("appbar"); const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 6);
+  window.addEventListener("scroll", onScroll, {passive: true});
   try {
     DATA = await loadBundle();
     MODEL = new POLCore.ModelA(DATA.model);

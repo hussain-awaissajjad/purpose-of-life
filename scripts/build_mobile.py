@@ -20,6 +20,49 @@ from pol.tafsir import TafsirStore
 
 APP = Path("app")
 WWW = Path("mobile/www")
+ROOT_GRADLE = Path("mobile/android/build.gradle")
+# mobile/android/build.gradle as Capacitor makes it. If the Cordova plugins' build.gradle ends up
+# here instead, Gradle stops with "unknown property 'cdvPluginPostBuildExtras'".
+ROOT_GRADLE_TEXT = """\
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+        classpath 'com.google.gms:google-services:4.5.0'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
+"""
+
+
+def fix_root_gradle() -> None:
+    """Put back the project's own build.gradle when the plugins' one has taken its place."""
+    text = ROOT_GRADLE.read_text(encoding="utf-8") if ROOT_GRADLE.exists() else ""
+    if "cdvPluginPostBuildExtras" in text:
+        ROOT_GRADLE.write_text(ROOT_GRADLE_TEXT, encoding="utf-8")
+        print(f"Fixed {ROOT_GRADLE}: it held the Cordova plugins' build file "
+              "(the 'cdvPluginPostBuildExtras' error)")
 
 
 def main() -> None:
@@ -49,6 +92,12 @@ def main() -> None:
     print(f"Saved {BUNDLE}: {b['ayat']} ayat, {b['passages']} tafsir passages, "
           f"{b['hadith']} hadith, {b['related']} related ayat, {len(b['files'])} files, "
           f"{size:.1f} MB")
+    if b.get("books"):
+        bk = b["books"]
+        print(f"  Hadith checker: {bk['count']:,} hadith from {bk['books']} books")
+    else:
+        print("  Hadith checker: the books are not downloaded "
+              "(python scripts/fetch_hadith_books.py)")
     nz = b["namaz"]
     print(f"  Namaz: {nz['study']} tafsir sections, {nz['hadith']} hadith and {nz['related']} "
           "related ayat about Al-Fatihah in namaz")
@@ -62,6 +111,7 @@ def main() -> None:
         if WWW.exists():
             shutil.rmtree(WWW)
         shutil.copytree(APP, WWW)
+        fix_root_gradle()
         print(f"Copied the app to {WWW}. Next: cd mobile, then npx cap sync android")
 
 

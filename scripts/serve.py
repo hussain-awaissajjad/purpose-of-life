@@ -14,6 +14,7 @@ import argparse
 
 import uvicorn
 
+from pol.listen import Listener
 from pol.writer import writer_status
 
 
@@ -26,6 +27,10 @@ def main() -> None:
     status = writer_status()
     print("Short answers: " + (f"on, by {status['provider']} ({status['model']})" if status["ready"]
                                else f"off ({status['why']})"))
+    listen = Listener().status()
+    print("Listening (the checker's microphone): "
+          + (f"loading {listen['model']} in the background (the first time it downloads its model)"
+             if "loads when" in listen["why"] else f"off ({listen['why']})"))
     print(f"Loading the model (BGE-M3 can take 10-30 seconds)... then open http://127.0.0.1:{args.port}")
     uvicorn.run("pol.api:app", host=host, port=args.port)
 

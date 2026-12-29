@@ -101,7 +101,14 @@
     if (!top.length || !top[0].label.startsWith("Course:")) return top;
     const q = normalize(question);
     if ((cues || []).some(c => q.includes(c))) return top;
-    return top.filter(t => !t.label.startsWith("Course:"));
+    // As apply_study_rule in Python: a surah's course gives its score to the whole surah.
+    const merged = new Map();
+    for (const t of top) {
+      let label = t.label;
+      if (label.startsWith("Course:")) { const m = /^Course:(S\d+)$/.exec(label); if (!m) continue; label = m[1]; }
+      merged.set(label, (merged.get(label) || 0) + t.score);
+    }
+    return [...merged].map(([label, score]) => ({label, score})).sort((a, b) => b.score - a.score);
   }
 
   // Same rule as pol/answering.py: a low score means "not sure", so say "Not in library".

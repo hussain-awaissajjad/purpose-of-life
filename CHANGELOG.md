@@ -1,6 +1,82 @@
 # Changelog
 
 ## [Unreleased]
+### Short answers in the installed app; Home tidier (29 Dec 2026)
+- Library > Your laptop: paste the https address go_online.py prints, and the installed app
+  (or any browser) gets short answers and the hadith microphone from the laptop; saved on the
+  device only. No GitHub file is needed
+- An answer says why it has no short answer when the laptop answers but cannot write one (no
+  key, no package), and a failed short answer shows the reason the server gave
+- Home: the row of six round buttons is gone (the tab bar has the same pages)
+- New logo: a mihrab niche with a star-lamp hanging in it and two olive leaves at the sill,
+  from the Light Verse (An-Nur 24:35), in the Nur colours. It is the phone icon (square, round
+  and adaptive), the opening screen, the app bar mark and the browser tab icon.
+  `python scripts/make_logo.py` draws them all again
+- `build_mobile.py --android` puts back mobile/android/build.gradle when the Cordova plugins'
+  build file has taken its place (Gradle's "unknown property 'cdvPluginPostBuildExtras'")
+- go_online.py: waits until the server has loaded before starting the tunnel; reads cloudflared's
+  log all the time (unread, the pipe filled up and the tunnel stopped answering); points the
+  tunnel at 127.0.0.1 (localhost can be IPv6 on Windows) over http2; checks the public address
+  itself and prints ONLINE with the address to paste, whether short answers are on, or why not
+- Library > Your laptop: Connect tests the address itself (up to 15 seconds) and says why it
+  failed, with a link to test the address in the phone's browser; it says when the laptop has no
+  key for short answers; the page no longer jumps to the top
+### Brick L: listening for the hadith checker (29 Dec 2026)
+- A microphone on the Check page: it listens up to 30 seconds while a video plays nearby, the
+  laptop's Whisper writes what was said and its language (Arabic, Urdu, English; Urdu heard as
+  Hindi is written again in Urdu), the text goes into the box ("Heard in Arabic by Whisper
+  small"), and the checker looks it up. Cancel, too short and "nothing clear" are handled
+- `POST /transcribe` and `pol/listen.py` (faster-whisper, no prompt, no steering by earlier text,
+  silence cut); the sound stays in memory on the laptop and is never saved
+- `scripts/listen.py clip.mp4 --check` to try it on the laptop; `/health` says whether listening
+  is on and why not; the Android app asks for the microphone (RECORD_AUDIO)
+- Note: PyAV 19 cannot open sound for faster-whisper 1.2, so `av<19` (the server says so)
+### The app redesigned again: Nur, a quiet room at Fajr (29 Dec 2026)
+- Hussain's reference: a calm, dark, glass app. In the context of Islam: olive stone, dawn light
+  through a mashrabiya, frosted glass; the ayah in a card with a mihrab arch drawn in light; an
+  olive branch on Home. Drawn in code, offline; Literata is gone (Figtree for all Latin text)
+- Home: the day in the Hijri calendar (Umm al-Qura, by the phone), "Assalamu alaikum", the ayah of
+  the day with "Read its tafsir", the six parts of the app, the course to continue, and the
+  questions to begin with
+- Read is an ayah player: one ayah in its card, the translations, a slider over the surah, the
+  ayah before and after (also swipe and the arrow keys), and the big button opens the ayah's
+  tafsirs, hadith and related ayat in a sheet; the list icon shows the whole surah
+- Night is the app's look; Library > Appearance: night, day or the phone's setting. The Android
+  status bar is dark to match
+- The answer, Study, Check and Library keep their layout from the morning, in glass; the scholars'
+  agreement is a ring
+### The app redesigned: a printed Mushaf page (29 Dec 2026, replaced the same day by Nur)
+- One look on every page: white paper, black ink, lapis blue and a thin gold line; the ayah sits
+  in a ruled frame whose reference opens it on the Read page. Literata (page) and Figtree
+  (interface), with Amiri Quran and Noto Nastaliq, all in the app (offline)
+- An answer is about a third as long: the ayah, its two translations (the question's language
+  first), the best passage folded to a few lines, then Tafsir / Hadith / Related ayat tabs. The
+  model, its confidence, the agents and the sources moved into "How this answer was found"
+- Hadith: where the tafsirs quote it and the related ayat's quotes are folded; one source line
+  per answer instead of one under every card; long Tafheem notes folded too
+- Dark mode: follows the phone; the moon button and Library > Appearance choose (saved on the
+  device). The Android status bar matches (dark icons on the white bar)
+- Fix: a question that the model sends to a surah's course but has no study word ("Tell me about
+  Surah Al-Fatihah") now gets the whole-surah answer; before, the course was dropped with its
+  score and the answer fell to "Not in library". Python and the phone: 323 cases, 0 differences
+### Hadith checker: hadith in English letters (28 Dec 2026)
+- A hadith written in English letters (Arabic or Urdu, the way it sounds) is found by how it
+  sounds, when no words match: "Found by how it sounds", with the match in sounds; short
+  queries must match exactly, so a few common sounds do not pick a hadith by chance
+- Test: 25 of 32 Arabic-in-English-letters hadith found, none wrong; Roman Urdu meanings only
+  when close to the Urdu translation (2 of 8); 0 of 35 made-up sayings found
+- The phone gets `<book>-snd.json` (11 MB, about 4 MB inside the Android app); Python and the
+  phone give the same answers (111 queries, 0 differences)
+### Brick C: the hadith checker (28 Dec 2026)
+- A Check page (6th tab) and `scripts/check_hadith.py`: paste a hadith or type a reference;
+  it is found in the 9 books of the Hadith API (36,311 hadith, Arabic, English, Urdu), offline
+  on the phone
+- Shows each scholar's grade as recorded, the narrator and the chain as written, the other books
+  with the same hadith, and the agreement of the scholars out of 10, counted from the grades
+  (Sahih/Hasan accepted; Da'if, Munkar, Shadh, Mawdu', Batil not); labelled "not a ruling"
+- Not found means "not in these books", never "fabricated"; narrators are not rated (no
+  licensed rijal source yet)
+- Every hadith card has "Check in the 9 books"; Python and the phone give the same answers
 ### Hadith: Sunan Abi Dawud 604 (26 Dec 2026)
 - "The imam is to be followed ... when he recites, keep silent", linked to Surah Al-Fatihah:
   Ibn Kathir (Arabic) cites it as Abu Dawud 604 on reciting behind the imam (basis

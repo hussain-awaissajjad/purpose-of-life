@@ -25,3 +25,4 @@ ml/models/
 mlruns/
 data/quran/related-candidates.csv
 data/raw/quran-json/
+data/raw/hadith-books/

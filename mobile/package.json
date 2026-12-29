@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "cap sync android",
     "open": "cap open android",
-    "icons": "capacitor-assets generate --android --iconBackgroundColor #0d4a45 --splashBackgroundColor #0d4a45"
+    "icons": "capacitor-assets generate --android --iconBackgroundColor #232820 --splashBackgroundColor #232820"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",

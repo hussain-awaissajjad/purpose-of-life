@@ -97,7 +97,8 @@ python scripts/serve.py --phone  # also open it on your phone (same Wi-Fi): http
 | `POST /ask` `{"question": "..."}` | The ayah label, confidence, top 3 guesses and the exact ayah text |
 | `GET /surahs` | The surahs in the app: number, names, number of ayat |
 | `GET /surah/{n}` | All ayat of surah n: Arabic (Tanzil), Urdu (Maududi), English (Saheeh International) |
-| `GET /health` | Server status and the loaded model |
+| `GET /health` | Server status, the loaded model, short answers and listening |
+| `POST /transcribe` (the sound) | What was said and its language, by Whisper (Brick L) |
 
 The model only returns a label; the server attaches the ayah text from `data/library/quran.json`.
 Tanzil puts the Bismillah inside ayah 1 of every surah except 1 and 9; the server takes it off
@@ -159,6 +160,73 @@ out (with a WARNING) any it cannot prove.
 To add one: copy a row from the candidates file into the links file, write its Target and
 Relation, then run `python scripts/fetch_related_ayat.py` and `python scripts/build_mobile.py`.
 The same works for every surah the app grows to.
+
+## Brick C: the hadith checker (authenticator)
+
+Paste a hadith (Arabic, English or Urdu, also in English letters) or type a reference ("Abu Dawud 604", "ابو داؤد ۶۰۴",
+"Muslim 395"), and the **Check** page (`#/check`, also on the phone, offline) shows:
+- **where it is** in the 9 books (36,311 hadith of the Hadith API: Bukhari, Muslim, Abu Dawud,
+  Tirmidhi, Nasa'i, Ibn Majah, Muwatta Malik and the forties of an-Nawawi, Qudsi and Dehlawi);
+- **each scholar's grade**, word for word (Al-Albani, Zubair Ali Zai, Shuaib al-Arna'ut, ...);
+  for Bukhari and Muslim, the book's own grade: the scholars accept its hadith as sahih;
+- **a number out of 10: the agreement of the scholars**, only counted: of the grades recorded
+  for this hadith, how many accept it (Sahih or Hasan) and how many do not (Da'if, Munkar,
+  Shadh, Mawdu', Batil). Copies in other books count when the texts match both ways (a longer
+  narration that only contains it has its own grades and is shown, not counted);
+- **who narrated it**: the Companion (from the English) and the chain as written in the Arabic;
+- **where else it is**, each with its own grades.
+
+What it does not do: it does not judge a hadith itself (that is the scholars' work), and it does
+not rate narrators: that needs a narrator (rijal) source with a licence. A hadith that is not
+found is "not in these books", never "fabricated". Every result says it is not a ruling.
+
+How it finds a hadith: words are written one way (no vowel marks, one form of each letter), and
+the pasted text's pairs of words are looked for in each hadith; a pair of two very common words
+does not count, and rare words count more (`weight()`: 17 for a word in no hadith, 3 for one in
+30,000). The phone (`app/js/pol-authenticator.js`) gives exactly the same answers as Python
+(`src/pol/authenticator.py`): 111 real queries and the test set, 0 differences.
+
+**In English letters** ("innamal a'malu binniyat", "aamal ka daromadar niyyat par hai"): when no
+words match, the checker compares how the text **sounds** (`sound()`, `roman_sound()`): both the
+query and each hadith (the Arabic after the chain, and the Urdu) become their consonants, the
+same way for both scripts (s for س ص ث, d for د ذ ز ض ظ, al- before a sun letter not said, a
+letter written twice said once), and the hadith must hold the query's sounds with few changes
+(at most 15 in 100 after the first 3; a query of 8–9 sounds must match exactly, fewer than 8
+is "too short"). The page says the hadith was found by sound, so the person reads it and makes
+sure it is the one they mean. Test (written for this, not in git): 25 of 32 well-known hadith
+typed as Arabic in English letters found the right hadith, none a wrong one (4 of the 7 misses
+were too short); a meaning typed in Roman Urdu is found only when it is close to the book's Urdu
+translation (2 of 8); 0 of 35 made-up sayings and ordinary Roman Urdu sentences were "found".
+
+```
+python scripts\fetch_hadith_books.py           (once: about 100 MB into data/raw/hadith-books)
+python scripts\check_hadith.py "Abu Dawud 604"  (on the laptop)
+python scripts\build_mobile.py                  (puts the books in the app: about 165 MB,
+                                                 about 38 MB inside the Android app)
+```
+
+## Brick L: listening (a hadith said in a video)
+
+On the Check page, the **microphone** listens while a video plays nearby (on a second device or a
+speaker: a video in another app on the same phone usually pauses). Up to 30 seconds; the app shows
+the level and the time, and "Stop and check". The sound goes to the laptop, where **Whisper**
+(`faster-whisper`, no key, offline once its model is downloaded) writes what was said and says
+which language it is (Arabic, Urdu or English; Urdu that Whisper hears as Hindi is written again
+in Urdu). The text goes into the search box, with "Heard in Arabic by Whisper small", and the
+checker looks it up; if a word is wrong, the person corrects it and checks again.
+
+Whisper is a speech recogniser, not a chat model, and it gets no prompt, so it writes what it
+hears instead of "fixing" it into a famous hadith; the hadith shown is always the one in the
+books ([ADR 0008](docs/adr/0008-listening-with-whisper.md)). The sound stays on the laptop, in
+memory, and is never saved. Like short answers, the phone needs the laptop online.
+
+```
+pip install faster-whisper "av<19"          (once; PyAV 19 cannot open sound for faster-whisper 1.2)
+python scripts/listen.py clip.mp4 --check   (try it on the laptop with a sound or video file)
+python scripts/go_online.py                 (then the phone's microphone works through the laptop)
+```
+`POL_WHISPER_MODEL` in `.env` picks the model: `small` (default, about 0.5 GB), `medium` (better
+Arabic, slower) or `base` (faster, weaker).
 
 ## Brick N: namaz (Al-Fatihah in the prayer)
 
@@ -252,6 +320,7 @@ hadith in Bayan ul Quran and Ibn Kathir (English and Arabic).
 ```bash
 python scripts/build_mobile.py --android   # offline data bundle + Model A for the phone
 python scripts/go_online.py --push         # Model D online from this laptop (free tunnel)
+python scripts/make_logo.py                 # draw the logo, phone icons and opening screens again (needs Playwright)
 ```
 One web app (`app/`) runs on the laptop server, as a website, and inside the Android app
 (`mobile/`, Capacitor 9, API 37). Everything is inside the app; Model A answers on the phone,
@@ -263,11 +332,20 @@ for each part:
 
 | Page | Address | What it is for |
 | --- | --- | --- |
-| Home | `#/home` | The Bismillah, a quick question box, and the way into each page |
-| Ask | `#/ask` | A chat, like Claude or ChatGPT: ask, read the answer, ask again. The full tafsir list under each answer is folded; "Open in the full tafsir" unfolds it at the passage. Kept in memory only, never saved; "New chat" clears it |
+| Home | `#/home` | The Hijri date, the ayah of the day, a question box, the course to continue and questions to begin with |
+| Ask | `#/ask` | A chat, like Claude or ChatGPT: ask, read the answer, ask again. Each answer: the ayah in its frame (tap the reference to open it on the Read page), the two translations (the question's language first), the best passage, then **Tafsir / Hadith / Related ayat** tabs; "How this answer was found" (folded) holds the model, its confidence, the agents and the sources. Kept in memory only, never saved; "New chat" clears it |
 | Study | `#/study`, `#/study/S1`, `#/study/S1/tafsir`, `#/study/S1/hadith` | The courses, then one course with Lessons, Tafsir and Hadith views |
-| Read | `#/read`, `#/read/1`, `#/read/1/6` | The surahs, then one surah ayah by ayah (an address with an ayah marks it) |
-| Library | `#/library` | The tafsirs, hadith and translations in the app, how an answer is made, and this build |
+| Read | `#/read`, `#/read/1/6`, `#/read/1/6/tafsir`, `#/read/1/all` | An ayah player: one ayah at a time (swipe, the arrows or the slider), its tafsirs, hadith and related ayat in a sheet; or the whole surah |
+| Check | `#/check` | The hadith checker (Brick C) |
+| Library | `#/library` | The tafsirs, hadith and translations in the app, how an answer is made, light or dark pages, and this build |
+
+**Design: Nur, a quiet room at Fajr** ([ADR 0007](docs/adr/0007-nur-design.md)). Olive stone,
+dawn light falling through a mashrabiya (the lattice of eight-pointed stars), and frosted glass.
+Qur'an text sits in a card with a mihrab arch drawn in light; Home has an olive branch ("a blessed
+olive tree", An-Nur 24:35), the day in the Hijri calendar and an ayah of the day. All of it is
+drawn in code (no photos), so it is offline and needs no licence. Figtree for every Latin word,
+Amiri Quran for the Qur'an, Noto Nastaliq for Urdu (`app/fonts`, SIL Open Font License). Night is
+the app's own look; day and "same as the phone" are in Library > Appearance.
 
 A study request in the chat answers with a button that opens the course on the Study page; "Also
 see" and "Read the surah" open the Read page at that ayah.
@@ -289,3 +367,6 @@ see" and "Read the surah" open the Read page at that ayah.
 ## Credits
 
 Qur'an text: [Tanzil Project](https://tanzil.net), used under its terms (unchanged text, with credit and link).
+
+Fonts (in `app/fonts`, each with its licence): Figtree, Amiri Quran and Noto Nastaliq Urdu, all
+under the SIL Open Font License 1.1.

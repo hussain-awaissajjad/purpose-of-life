@@ -18,9 +18,12 @@ Endpoints
                         GEMINI_API_KEY or ANTHROPIC_API_KEY)
     GET  /study/{n}     the study course of surah n (lessons, tafsirs, hadith, questions)
     GET  /tafheem/...   Tafheem ul Quran footnotes, cut from the scanned book as images
+    POST /transcribe    the sound of a recording (up to 30 s) -> what was said and its language,
+                        by Whisper on this laptop (pol/listen.py), for the hadith checker
 
 Questions are not stored or logged: people may ask about private matters. Only /summary
 sends the question (with the passages) to Google or Anthropic, to write the short answer.
+Recordings sent to /transcribe stay on this laptop, in memory, and are never saved.
 """
 
 from __future__ import annotations
@@ -29,7 +32,8 @@ import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -48,6 +52,7 @@ from pol.answering import (
     min_confidence,
 )
 from pol.hadith import HadithStore, basis_label
+from pol.listen import MAX_BYTES, TOO_LONG, Listener
 from pol.models import load_model
 from pol.questions import is_course, surah_of
 from pol.tafheem import TafheemStore
@@ -128,17 +133,20 @@ def create_app(
     surahs: dict[int, SurahInfo] | None = None,
     tafsir: TafsirStore | None = None, hadith: HadithStore | None = None,
     tafheem: TafheemStore | None = None,
-    agents: AgentLibrary | None = None, writer_client=None,
+    agents: AgentLibrary | None = None, writer_client=None, listener: Listener | None = None,
 ) -> FastAPI:
     """Build the app. Tests pass a small model and texts; the real server loads them from disk."""
     state: dict = {"model": model, "texts": texts, "surahs": surahs, "tafsir": tafsir,
-                   "hadith": hadith, "tafheem": tafheem, "writer_client": writer_client}
+                   "hadith": hadith, "tafheem": tafheem, "writer_client": writer_client,
+                   "listener": listener or Listener()}
     if agents is not None:
         state["agents"] = agents
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        if state["model"] is None:
+        if state["model"] is None:  # the real server (tests bring their own model)
+            if listener is None:
+                state["listener"].load_in_background()  # Whisper, for the checker's microphone
             state["model"] = load_model(str(MODEL_PATH))
         if state["texts"] is None:
             state["texts"] = load_texts()
@@ -177,7 +185,7 @@ def create_app(
     @app.get("/health")
     def health():
         return {"status": "ok", "model": getattr(state["model"], "name", "unknown"),
-                "writer": writer_status()}
+                "writer": writer_status(), "listen": state["listener"].status()}
 
     @app.get("/surahs")
     def surahs():
@@ -274,6 +282,24 @@ def create_app(
         except Exception as e:  # the model could not be reached, the key is wrong, and so on
             raise HTTPException(status_code=502, detail=f"{status['provider']} did not answer: "
                                                         f"{explain_error(e)}") from e
+
+    @app.post("/transcribe")
+    async def transcribe(request: Request):
+        """Speech -> text for the hadith checker (pol/listen.py). The sound is not saved."""
+        lis = state["listener"]
+        status = lis.status()
+        if not status["ready"]:
+            raise HTTPException(status_code=503, detail=f"Listening is off: {status['why']}")
+        if int(request.headers.get("content-length") or 0) > MAX_BYTES:
+            raise HTTPException(status_code=413, detail=TOO_LONG)
+        audio = await request.body()
+        try:
+            return await run_in_threadpool(lis.transcribe, audio)
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        except Exception as e:  # a sound Whisper cannot open, and so on
+            raise HTTPException(status_code=500,
+                                detail=f"Whisper could not read the sound: {e}") from e
 
     @app.post("/rank")
     def rank(req: AskRequest):

@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pol import authenticator as auth_lib
 from pol import related as related_lib
 from pol.agents import Vectorizer, build_agents
 from pol.answering import load_surah_info, load_texts, min_confidence
@@ -183,6 +184,10 @@ def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=N
     agents["namaz"] = build_namaz(agents, {k: p["text"] for k, p in passage_meta.items()},
                                   hadith_by_id, related)
     _write(out / "agents.json", agents)
+    # The 9 books for the hadith authenticator, if they were downloaded (fetch_hadith_books.py).
+    books = None
+    if any(auth_lib.RAW.glob("ara-*.min.json")):
+        books = auth_lib.write_bundle(auth_lib.load_books(), out, auth_lib.sources())
     if related is not None:
         _write(out / "related.json", related)
     # The study courses ("I want to study Surah Al-Fatihah"): lessons that point at the above.
@@ -198,6 +203,7 @@ def build_bundle(out: Path = BUNDLE, *, model: TfidfModel | None = None, texts=N
              "related": len(related["links"]) if related else 0,
              "related_problems": related_problems,
              "hadith_quoted": sum(len(v) for v in quoted.values()),
+             "books": ({"count": books["count"], "books": len(books["books"])} if books else None),
              "namaz": {k: len(agents["namaz"][k]) for k in ("study", "hadith", "related")}}
     _write(out / "build.json", build)
     return build

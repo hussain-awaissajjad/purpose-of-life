@@ -124,7 +124,8 @@ def test_every_study_request_has_a_study_word_and_questions_do_not_open_a_course
         for q in qs:  # else the app would never open the course the file asks for
             assert any(c in normalize(q.text) for c in cues), q.text
     ranking = [("Course:S1", 0.7), ("S1", 0.2), ("Course:quran", 0.05), ("Q1:1", 0.01)]
-    assert apply_study_rule("What is Surah Fatiha about?", ranking) == [("S1", 0.2),
+    # no study word: the surah's course gives its score to the whole surah
+    assert apply_study_rule("What is Surah Fatiha about?", ranking) == [("S1", 0.7 + 0.2),
                                                                          ("Q1:1", 0.01)]
     assert apply_study_rule("I want to study Surah Fatiha", ranking) == ranking
     assert apply_study_rule("مجھے سورۃ الفاتحہ سیکھنی ہے", ranking)[0][0] == "Course:S1"
